@@ -27,6 +27,14 @@ Copia `.env.example` como `.env` y rellena los valores. `.env` no se sube a Git.
 
 Abre <http://127.0.0.1:5000> y entra con un usuario creado en el panel de Supabase, porque el registro está desactivado.
 
+### Notas y citas
+
+- Las notas se escriben y se leen en la ficha del paciente.
+- Para reservar, pulsa «Reservar cita» en la ficha. El fin se calcula con los minutos del servicio.
+- El horario es de lunes a viernes, de 9:00 a 14:00 y de 16:00 a 20:00. La base de datos rechaza las citas solapadas o fuera de él.
+- Cancelar una cita libera su hueco.
+- Las horas se muestran en Europe/Madrid y se guardan en UTC.
+
 ## Pruebas
 
 ```powershell
@@ -56,6 +64,8 @@ Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 - El nombre o teléfono que se busca queda en la URL, y por tanto en el historial y en los registros.
 - El token CSRF no cambia al entrar, para que un doble envío del login no dé error.
 - La cookie solo lleva `Secure` en Vercel. En otro alojamiento con HTTPS habría que activarlo.
+- Sin JavaScript, dos envíos simultáneos podrían duplicar una nota, aunque nunca dan error.
+- La baja avisa de las citas pendientes, pero no las cancela.
 - Las dependencias indirectas no tienen la versión fijada.
 
 La búsqueda distingue tildes: «Garcia» no encuentra «García».
