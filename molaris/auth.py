@@ -16,13 +16,15 @@ from flask_wtf.csrf import CSRFError
 from supabase_auth.errors import AuthApiError, AuthError
 from supabase_auth.types import Session
 
+from .errores import SIN_CONEXION, ServicioNoDisponible
 from .supa import CLAVE_SESION, crear_cliente
 
 bp = Blueprint("auth", __name__)
 
 CREDENCIALES_INCORRECTAS = "Correo o contraseña incorrectos."
 DEMASIADOS_INTENTOS = "Demasiados intentos. Espera unos minutos y vuelve a probar."
-SIN_CONEXION = "No se ha podido conectar con el servicio. Inténtalo de nuevo en unos minutos."
+SESION_CADUCADA = "Tu sesión ha caducado. Vuelve a entrar."
+MARGEN_RENOVACION = 60  # segundos
 
 
 def hay_sesion() -> bool:
@@ -41,7 +43,26 @@ def exigir_sesion():
     """Para `before_request` de los blueprints privados."""
     if not hay_sesion():
         return redirect(url_for("auth.login"))
+    datos = session[CLAVE_SESION]
+    if datos["caduca"] - time.time() > MARGEN_RENOVACION:
+        return None
+
+    try:
+        respuesta = crear_cliente().auth.refresh_session(datos["refresco"])
+    except AuthApiError as error:
+        if error.status < 500 and error.status != 429:
+            return cerrar_por_caducidad()
+        raise ServicioNoDisponible from error
+    except AuthError as error:
+        raise ServicioNoDisponible from error
+    guardar_sesion(respuesta.session)
     return None
+
+
+def cerrar_por_caducidad():
+    session.clear()
+    flash(SESION_CADUCADA)
+    return redirect(url_for("auth.login"))
 
 
 @bp.route("/login", methods=["GET", "POST"])

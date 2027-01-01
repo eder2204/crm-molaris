@@ -4,11 +4,12 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from flask import Flask, redirect, render_template, url_for
+from flask import Flask, redirect, url_for
 from flask_wtf.csrf import CSRFProtect
 
 from . import auth, pacientes
 from .config import leer_config
+from .errores import registrar_errores
 from .seguridad import registrar_cabeceras
 from .supa import registrar_cierre
 
@@ -34,20 +35,12 @@ def create_app(entorno: Mapping[str, str] | None = None) -> Flask:
     csrf.init_app(app)
     registrar_cabeceras(app)
     registrar_cierre(app)
+    registrar_errores(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(pacientes.bp)
 
     @app.get("/")
     def inicio():
         return redirect(url_for("pacientes.listado"))
-
-    @app.errorhandler(404)
-    def no_encontrado(_error):
-        return render_template("error.html", mensaje="No hemos encontrado esa página."), 404
-
-    @app.errorhandler(500)
-    def error_interno(_error):
-        mensaje = "Ha ocurrido un error inesperado. Inténtalo de nuevo."
-        return render_template("error.html", mensaje=mensaje), 500
 
     return app
