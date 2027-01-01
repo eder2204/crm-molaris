@@ -16,6 +16,19 @@
   <a href="{{ url_for('pacientes.baja', paciente_id=p.id) }}" role="button" class="secondary">Dar de baja</a>
   {% endif %}
 </p>
+<section aria-labelledby="titulo-citas">
+  <h2 id="titulo-citas">Citas</h2>
+  {% for c in citas %}
+  <article class="cita">
+    <strong>{{ c.inicio|fecha|capitalize }}, {{ c.inicio|hora }}–{{ c.fin|hora }}</strong>
+    <span>{{ c.servicios.nombre }}</span>
+    <span>{{ c.estado|capitalize }}</span>
+    {% if c.estado == "reservada" %}<a href="{{ url_for('citas.cancelar', cita_id=c.id) }}">Cancelar<span class="solo-lector"> la cita</span></a>{% endif %}
+  </article>
+  {% else %}
+  <p>Este paciente no tiene citas.</p>
+  {% endfor %}
+</section>
 <section aria-labelledby="titulo-notas">
   <h2 id="titulo-notas">Notas</h2>
   <form method="post" action="{{ url_for('notas.crear', paciente_id=p.id) }}">

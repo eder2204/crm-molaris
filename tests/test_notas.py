@@ -27,6 +27,7 @@ def marca(app, client):
 def test_la_ficha_muestra_las_notas_escapadas_y_en_hora_de_madrid(client, supabase):
     nota = {"id": 1, "texto": "<b>Alergia</b>", "creado_en": "2027-07-15T08:30:00+00:00"}
     supabase.responde("GET", PACIENTES, [LUCIA])
+    supabase.responde("GET", "/rest/v1/citas", [])
     supabase.responde("GET", NOTAS, [nota])
     html = client.get(f"/pacientes/{ID}").text
     assert "&lt;b&gt;Alergia&lt;/b&gt;" in html
@@ -63,6 +64,7 @@ def test_marca_no_valida_no_da_error(client, supabase, marca):
 @pytest.mark.parametrize("texto", ["  ", "x" * 2001])
 def test_nota_vacia_o_demasiado_larga(client, supabase, texto):
     supabase.responde("GET", PACIENTES, [LUCIA])
+    supabase.responde("GET", "/rest/v1/citas", [])
     supabase.responde("GET", NOTAS, [])
     respuesta = client.enviar(RUTA, {"texto": texto})
     assert respuesta.status_code == 400

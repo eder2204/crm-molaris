@@ -84,6 +84,7 @@ REPETIDO = {"code": "23505", "message": "duplicate key value violates unique con
 def test_ficha(client, supabase):
     supabase.responde("GET", TABLA, [LUCIA])
     supabase.responde("GET", "/rest/v1/notas", [])
+    supabase.responde("GET", "/rest/v1/citas", [])
     respuesta = client.get(f"/pacientes/{ID}")
     assert "Lucía Peña" in respuesta.text and "Sin correo" in respuesta.text
     assert supabase.peticiones[0].url.params["id"] == f"eq.{ID}"
@@ -116,6 +117,7 @@ def test_editar_normaliza_y_repetir_no_da_error(client, supabase):
     # Dos envíos seguidos muestran un solo aviso
     supabase.responde("GET", TABLA, [LUCIA])
     supabase.responde("GET", "/rest/v1/notas", [])
+    supabase.responde("GET", "/rest/v1/citas", [])
     assert client.get(f"/pacientes/{ID}").text.count("Cambios guardados") == 1
 
 
@@ -191,8 +193,10 @@ def test_alta_con_telefono_de_otro_paciente(client, supabase):
 
 def test_la_baja_pide_confirmacion_sin_modificar(client, supabase):
     supabase.responde("GET", TABLA, [LUCIA])
-    assert "Sí, dar de baja" in client.get(f"/pacientes/{ID}/baja").text
-    assert [p.method for p in supabase.peticiones] == ["GET"]
+    supabase.responde("GET", "/rest/v1/citas", [])
+    html = client.get(f"/pacientes/{ID}/baja").text
+    assert "Sí, dar de baja" in html and "citas pendientes" not in html
+    assert {p.method for p in supabase.peticiones} == {"GET"}
 
 
 def test_baja_y_doble_envio(client, supabase):
@@ -202,6 +206,7 @@ def test_baja_y_doble_envio(client, supabase):
         assert supabase.cuerpo() == {"estado": "inactivo"}
     supabase.responde("GET", TABLA, [{**LUCIA, "estado": "inactivo"}])
     supabase.responde("GET", "/rest/v1/notas", [])
+    supabase.responde("GET", "/rest/v1/citas", [])
     html = client.get(f"/pacientes/{ID}").text
     assert html.count("Paciente dado de baja") == 1
     assert f"/pacientes/{ID}/baja" not in html

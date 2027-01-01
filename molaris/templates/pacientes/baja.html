@@ -3,6 +3,16 @@
 {% block contenido %}
 <h1>Dar de baja a {{ p.nombre }}</h1>
 <p>Pasará a estado inactivo. Sus datos se conservan y puedes reactivarlo desde «Editar».</p>
+{% if futuras %}
+<div role="alert">
+  <p><strong>Tiene citas pendientes, que no se cancelan con la baja:</strong></p>
+  <ul>
+    {% for c in futuras %}
+    <li>{{ c.servicios.nombre }}: {{ c.inicio|fecha }}, {{ c.inicio|hora }}. <a href="{{ url_for('citas.cancelar', cita_id=c.id) }}">Cancelar esta cita</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
 <form method="post" action="{{ url_for('pacientes.baja', paciente_id=p.id) }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <button type="submit">Sí, dar de baja</button>

@@ -185,3 +185,22 @@ def test_cancelar_una_cita_inexistente(client, supabase):
 def test_cancelar_sin_csrf(client, supabase):
     assert client.post("/citas/7/cancelar").location == "/citas/7/cancelar"
     assert supabase.peticiones == []
+
+
+def test_la_ficha_muestra_las_citas(client, supabase):
+    supabase.responde("GET", PACIENTES, [LUCIA])
+    supabase.responde("GET", "/rest/v1/notas", [])
+    supabase.responde("GET", CITAS, [CITA, {**CITA, "id": 8, "estado": "cancelada"}])
+    html = client.get(f"/pacientes/{ID}").text
+    assert "Jueves, 15 de julio de 2027, 10:00–10:30" in html
+    assert "/citas/7/cancelar" in html and "/citas/8/cancelar" not in html
+
+
+def test_la_baja_avisa_de_las_citas_pendientes(client, supabase):
+    supabase.responde("GET", PACIENTES, [LUCIA])
+    supabase.responde("GET", CITAS, [CITA])
+    html = client.get(f"/pacientes/{ID}/baja").text
+    assert "Tiene citas pendientes" in html and "/citas/7/cancelar" in html
+    parametros = supabase.peticiones[-1].url.params
+    assert parametros["estado"] == "eq.reservada"
+    assert parametros["inicio"] == f"gte.{AHORA.isoformat()}"
