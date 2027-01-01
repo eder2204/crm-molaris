@@ -3,9 +3,11 @@ from datetime import UTC, datetime
 import pytest
 
 from molaris import horas
-from tests.test_pacientes import ID
+from tests.test_pacientes import ID, LUCIA
 
 CITAS = "/rest/v1/citas"
+PACIENTES = "/rest/v1/pacientes"
+SERVICIOS = "/rest/v1/servicios"
 AHORA = datetime(2027, 7, 14, 22, 30, tzinfo=UTC)  # en Madrid ya es 15 de julio
 CITA = {
     "id": 7,
@@ -52,3 +54,81 @@ def test_agenda_con_fecha_no_valida_muestra_hoy(client, supabase):
 
 def test_la_agenda_exige_sesion(app):
     assert app.test_client().get("/citas").location == "/login"
+
+
+LIMPIEZA = {"id": 3, "nombre": "Limpieza", "minutos": 45}
+RESERVA = {"paciente": ID, "servicio": "3", "inicio": "2027-07-15T10:00"}
+HORARIO = {"code": "23514", "message": 'violates check constraint "citas_en_horario"'}
+
+
+@pytest.fixture
+def con_paciente(supabase):
+    supabase.responde("GET", PACIENTES, [LUCIA])
+    supabase.responde("GET", SERVICIOS, [LIMPIEZA])
+
+
+def test_formulario_de_reserva(client, con_paciente):
+    html = client.get(f"/citas/nueva?paciente={ID}").text
+    assert "Reservar cita para Lucía Peña" in html and "Limpieza (45 min)" in html
+
+
+@pytest.mark.parametrize(
+    ("inicio", "inicio_utc", "fin_utc"),
+    [
+        ("2027-07-15T10:00", "2027-07-15T08:00:00+00:00", "2027-07-15T08:45:00+00:00"),
+        ("2028-01-14T10:00", "2028-01-14T09:00:00+00:00", "2028-01-14T09:45:00+00:00"),
+    ],
+)
+def test_reserva_en_verano_y_en_invierno(
+    client, supabase, con_paciente, inicio, inicio_utc, fin_utc
+):
+    supabase.responde("POST", CITAS, [CITA], estado=201)
+    # Los minutos enviados por el navegador se ignoran
+    respuesta = client.enviar("/citas/nueva", {**RESERVA, "inicio": inicio, "minutos": "5"})
+    assert respuesta.location == f"/citas?desde={inicio[:10]}"
+    assert supabase.cuerpo() == {
+        "paciente_id": ID,
+        "servicio_id": 3,
+        "inicio": inicio_utc,
+        "fin": fin_utc,
+        "estado": "reservada",
+    }
+
+
+def test_reserva_fuera_de_horario_conserva_lo_escrito(client, supabase, con_paciente):
+    supabase.responde("POST", CITAS, HORARIO, estado=400)
+    respuesta = client.enviar("/citas/nueva", {**RESERVA, "inicio": "2027-07-15T13:30"})
+    assert respuesta.status_code == 409
+    assert "La cita debe empezar y terminar dentro del horario" in respuesta.text
+    assert 'value="2027-07-15T13:30"' in respuesta.text
+    assert '<option value="3" selected>' in respuesta.text
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor", "mensaje"),
+    [
+        ("servicio", "99", "Elige un servicio"),
+        ("inicio", "mañana", "fecha y una hora válidas"),
+        ("inicio", "2027-07-15T00:30", "fecha y una hora futuras"),
+    ],
+)
+def test_reserva_no_valida(client, supabase, con_paciente, campo, valor, mensaje):
+    respuesta = client.enviar("/citas/nueva", {**RESERVA, campo: valor})
+    assert respuesta.status_code == 400
+    assert mensaje in respuesta.text
+    assert all(p.method == "GET" for p in supabase.peticiones)
+
+
+def test_no_se_reserva_para_un_paciente_inactivo(client, supabase):
+    supabase.responde("GET", PACIENTES, [{**LUCIA, "estado": "inactivo"}])
+    assert client.enviar("/citas/nueva", RESERVA).location == f"/pacientes/{ID}"
+
+
+def test_reserva_sin_paciente(client):
+    assert client.get("/citas/nueva").location == "/pacientes"
+    assert client.get("/citas/nueva?paciente=otro").location == "/pacientes"
+
+
+def test_reserva_sin_csrf(client, supabase):
+    assert client.post("/citas/nueva", data=RESERVA).status_code == 302
+    assert supabase.peticiones == []

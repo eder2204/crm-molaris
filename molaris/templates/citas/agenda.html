@@ -2,6 +2,7 @@
 {% block titulo %}Citas{% endblock %}
 {% block contenido %}
 <h1>Citas</h1>
+<p><a href="{{ url_for('citas.nueva') }}" role="button">Nueva cita</a></p>
 <form method="get" action="{{ url_for('citas.agenda') }}">
   <label>Semana desde el día
     <input type="date" name="desde" value="{{ desde.isoformat() }}" required>

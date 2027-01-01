@@ -8,7 +8,10 @@
   <dt>Estado</dt><dd>{{ p.estado|capitalize }}</dd>
 </dl>
 <p>
-  <a href="{{ url_for('pacientes.editar', paciente_id=p.id) }}" role="button">Editar</a>
+  {% if p.estado != "inactivo" %}
+  <a href="{{ url_for('citas.nueva', paciente=p.id) }}" role="button">Reservar cita</a>
+  {% endif %}
+  <a href="{{ url_for('pacientes.editar', paciente_id=p.id) }}" role="button" class="secondary">Editar</a>
   {% if p.estado != "inactivo" %}
   <a href="{{ url_for('pacientes.baja', paciente_id=p.id) }}" role="button" class="secondary">Dar de baja</a>
   {% endif %}

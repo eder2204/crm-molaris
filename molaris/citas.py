@@ -2,11 +2,15 @@
 
 from datetime import timedelta
 from itertools import groupby
+from uuid import UUID
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from postgrest.exceptions import APIError
 
 from . import horas
 from .auth import exigir_sesion
+from .errores import traducir
+from .pacientes import buscar
 from .supa import db
 
 bp = Blueprint("citas", __name__, url_prefix="/citas")
@@ -40,3 +44,61 @@ def agenda():
         anterior=desde - timedelta(days=DIAS_AGENDA),
         siguiente=hasta,
     )
+
+
+def _agenda_del(inicio) -> str:
+    return url_for("citas.agenda", desde=horas.en_madrid(inicio).date().isoformat())
+
+
+@bp.route("/nueva", methods=["GET", "POST"])
+def nueva():
+    paciente_id = request.values.get("paciente", type=UUID)
+    if paciente_id is None:
+        flash("Elige un paciente y pulsa «Reservar cita» en su ficha.")
+        return redirect(url_for("pacientes.listado"))
+    paciente = buscar(paciente_id)
+    if paciente["estado"] == "inactivo":
+        flash("Este paciente está inactivo. Reactívalo desde «Editar» para reservar una cita.")
+        return redirect(url_for("pacientes.ficha", paciente_id=paciente_id))
+
+    servicios = db().table("servicios").select("id,nombre,minutos").order("nombre").execute().data
+
+    def formulario(error=None, estado=200):
+        return render_template(
+            "citas/nueva.html",
+            p=paciente,
+            servicios=servicios,
+            servicio=request.form.get("servicio", ""),
+            inicio=request.form.get("inicio", ""),
+            error=error,
+        ), estado
+
+    if request.method == "GET":
+        return formulario()
+
+    elegido = request.form.get("servicio", "")
+    servicio = next((s for s in servicios if str(s["id"]) == elegido), None)
+    inicio = horas.leer_inicio(request.form.get("inicio", ""))
+    if servicio is None:
+        return formulario("Elige un servicio de la lista.", 400)
+    if inicio is None:
+        return formulario("Escribe una fecha y una hora válidas.", 400)
+    if inicio <= horas.ahora():
+        return formulario("Elige una fecha y una hora futuras.", 400)
+
+    cita = {
+        "paciente_id": str(paciente_id),
+        "servicio_id": servicio["id"],
+        "inicio": inicio.isoformat(),
+        "estado": "reservada",
+    }
+    fin = horas.calcular_fin(inicio, servicio["minutos"])
+    try:
+        db().table("citas").insert({**cita, "fin": fin.isoformat()}).execute()
+    except APIError as error:
+        mensaje = traducir(error)
+        if mensaje is None:
+            raise
+        return formulario(mensaje, 409)
+    flash("Cita reservada.")
+    return redirect(_agenda_del(inicio))
