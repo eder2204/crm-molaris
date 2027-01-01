@@ -13,5 +13,25 @@
   <a href="{{ url_for('pacientes.baja', paciente_id=p.id) }}" role="button" class="secondary">Dar de baja</a>
   {% endif %}
 </p>
+<section aria-labelledby="titulo-notas">
+  <h2 id="titulo-notas">Notas</h2>
+  <form method="post" action="{{ url_for('notas.crear', paciente_id=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="marca" value="{{ marca }}">
+    <label>Nueva nota
+      <textarea name="texto" rows="3" maxlength="2000" required{% if error_nota %} aria-invalid="true" aria-describedby="error-nota"{% endif %}>{{ nota }}</textarea>
+      {% if error_nota %}<small id="error-nota">{{ error_nota }}</small>{% endif %}
+    </label>
+    <button type="submit">Guardar nota</button>
+  </form>
+  {% for n in notas %}
+  <article class="nota">
+    <small>{{ n.creado_en|fecha|capitalize }}, {{ n.creado_en|hora }}</small>
+    <p class="texto-nota">{{ n.texto }}</p>
+  </article>
+  {% else %}
+  <p>Este paciente no tiene notas.</p>
+  {% endfor %}
+</section>
 <p><a href="{{ url_for('pacientes.listado') }}">Volver a pacientes</a></p>
 {% endblock %}

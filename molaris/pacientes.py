@@ -8,6 +8,7 @@ from postgrest.exceptions import APIError
 
 from .auth import exigir_sesion
 from .errores import DUPLICADO
+from .notas import marca_de_carga
 from .supa import db
 
 bp = Blueprint("pacientes", __name__, url_prefix="/pacientes")
@@ -148,9 +149,30 @@ def nuevo():
     return redirect(url_for("pacientes.ficha", paciente_id=nuevo_id))
 
 
+def mostrar_ficha(paciente_id: UUID, nota: str = "", error_nota: str | None = None) -> str:
+    paciente = buscar(paciente_id)
+    notas = (
+        db()
+        .table("notas")
+        .select("id,texto,creado_en")
+        .eq("paciente_id", str(paciente_id))
+        .order("creado_en", desc=True)
+        .execute()
+        .data
+    )
+    return render_template(
+        "pacientes/ficha.html",
+        p=paciente,
+        notas=notas,
+        nota=nota,
+        error_nota=error_nota,
+        marca=marca_de_carga(),
+    )
+
+
 @bp.get("/<uuid:paciente_id>")
 def ficha(paciente_id):
-    return render_template("pacientes/ficha.html", p=buscar(paciente_id))
+    return mostrar_ficha(paciente_id)
 
 
 @bp.route("/<uuid:paciente_id>/editar", methods=["GET", "POST"])
