@@ -171,3 +171,16 @@ def editar(paciente_id):
         abort(404)
     flash("Cambios guardados.")
     return redirect(url_for("pacientes.ficha", paciente_id=paciente_id))
+
+
+@bp.route("/<uuid:paciente_id>/baja", methods=["GET", "POST"])
+def baja(paciente_id):
+    """La baja es un cambio de estado: se conservan las notas y las citas."""
+    if request.method == "GET":
+        return render_template("pacientes/baja.html", p=buscar(paciente_id))
+
+    cambio = {"estado": "inactivo"}
+    if not db().table("pacientes").update(cambio).eq("id", str(paciente_id)).execute().data:
+        abort(404)
+    flash("Paciente dado de baja.")
+    return redirect(url_for("pacientes.ficha", paciente_id=paciente_id))

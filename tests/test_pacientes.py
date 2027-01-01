@@ -185,3 +185,37 @@ def test_alta_con_telefono_de_otro_paciente(client, supabase):
     respuesta = client.enviar("/pacientes/nuevo", ALTA)
     assert respuesta.status_code == 409
     assert "Ya existe un paciente con ese teléfono" in respuesta.text
+
+
+def test_la_baja_pide_confirmacion_sin_modificar(client, supabase):
+    supabase.responde("GET", TABLA, [LUCIA])
+    assert "Sí, dar de baja" in client.get(f"/pacientes/{ID}/baja").text
+    assert [p.method for p in supabase.peticiones] == ["GET"]
+
+
+def test_baja_y_doble_envio(client, supabase):
+    for _ in range(2):
+        supabase.responde("PATCH", TABLA, [{**LUCIA, "estado": "inactivo"}])
+        assert client.enviar(f"/pacientes/{ID}/baja").location == f"/pacientes/{ID}"
+        assert supabase.cuerpo() == {"estado": "inactivo"}
+    supabase.responde("GET", TABLA, [{**LUCIA, "estado": "inactivo"}])
+    html = client.get(f"/pacientes/{ID}").text
+    assert html.count("Paciente dado de baja") == 1
+    assert f"/pacientes/{ID}/baja" not in html
+
+
+def test_baja_de_un_paciente_inexistente(client, supabase):
+    supabase.responde("PATCH", TABLA, [])
+    assert client.enviar(f"/pacientes/{ID}/baja").status_code == 404
+
+
+@pytest.mark.parametrize("ruta", ["nuevo", f"{ID}/editar", f"{ID}/baja"])
+def test_sin_csrf_no_se_modifica_nada(client, supabase, ruta):
+    respuesta = client.post(f"/pacientes/{ruta}", data=ALTA)
+    assert respuesta.location == f"/pacientes/{ruta}"
+    assert supabase.peticiones == []
+
+
+@pytest.mark.parametrize("ruta", ["", "/nuevo", f"/{ID}", f"/{ID}/editar", f"/{ID}/baja"])
+def test_todas_las_paginas_exigen_sesion(app, ruta):
+    assert app.test_client().get(f"/pacientes{ruta}").location == "/login"
