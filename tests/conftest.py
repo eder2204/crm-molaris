@@ -1,6 +1,16 @@
+"""Supabase simulado: la librería es la real, pero las peticiones HTTP no salen del proceso."""
+
+import json
+import time
+from collections import defaultdict, deque
+
+import httpx
 import pytest
+from flask.testing import FlaskClient
+from itsdangerous import URLSafeTimedSerializer
 
 from molaris import create_app
+from molaris.supa import CLAVE_SESION
 
 ENTORNO = {
     "SUPABASE_URL": "https://molaris.test",
@@ -9,10 +19,72 @@ ENTORNO = {
 }
 
 
+class SupabaseFalso:
+    """Devuelve las respuestas preparadas, en orden, y anota las peticiones recibidas."""
+
+    def __init__(self):
+        self.peticiones: list[httpx.Request] = []
+        self.inesperadas: list[str] = []
+        self._respuestas = defaultdict(deque)
+
+    def responde(self, metodo, ruta, datos=None, estado=200, cabeceras=None):
+        """`datos` puede ser también una excepción de httpx, para simular un fallo de red."""
+        self._respuestas[metodo, ruta].append((datos, estado, cabeceras))
+
+    def atender(self, peticion: httpx.Request) -> httpx.Response:
+        self.peticiones.append(peticion)
+        cola = self._respuestas[peticion.method, peticion.url.path]
+        if not cola:
+            self.inesperadas.append(f"{peticion.method} {peticion.url}")
+            return httpx.Response(500, json={"message": "petición no prevista"})
+        datos, estado, cabeceras = cola.popleft()
+        if isinstance(datos, Exception):
+            raise datos
+        if datos is None:
+            return httpx.Response(estado, headers=cabeceras)
+        return httpx.Response(estado, json=datos, headers=cabeceras)
+
+    def pendientes(self):
+        return [clave for clave, cola in self._respuestas.items() if cola]
+
+    def cuerpo(self, indice=-1):
+        return json.loads(self.peticiones[indice].content)
+
+
+class ClienteDePruebas(FlaskClient):
+    def entrar(self, acceso="token-a", refresco="refresco-a", caduca_en=3600):
+        with self.session_transaction() as sesion:
+            sesion[CLAVE_SESION] = {
+                "acceso": acceso,
+                "refresco": refresco,
+                "caduca": int(time.time()) + caduca_en,
+            }
+        return self
+
+    def enviar(self, ruta, datos=None, **opciones):
+        """POST con un token CSRF válido: la protección sigue activa en las pruebas."""
+        with self.session_transaction() as sesion:
+            semilla = sesion.setdefault("csrf_token", "semilla")
+        firmador = URLSafeTimedSerializer(ENTORNO["FLASK_SECRET_KEY"], salt="wtf-csrf-token")
+        return self.post(
+            ruta, data={**(datos or {}), "csrf_token": firmador.dumps(semilla)}, **opciones
+        )
+
+
 @pytest.fixture
-def app():
+def supabase():
+    falso = SupabaseFalso()
+    yield falso
+    assert falso.inesperadas == []
+    assert falso.pendientes() == []
+
+
+@pytest.fixture
+def app(supabase):
     app = create_app(ENTORNO)
     app.config["TESTING"] = True
+    app.config["TRANSPORTE_HTTP"] = httpx.MockTransport(supabase.atender)
+    app.test_client_class = ClienteDePruebas
     return app
 
 

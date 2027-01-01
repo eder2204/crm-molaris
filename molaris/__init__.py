@@ -9,6 +9,7 @@ from flask_wtf.csrf import CSRFProtect
 
 from .config import leer_config
 from .seguridad import registrar_cabeceras
+from .supa import registrar_cierre
 
 PUBLICO = Path(__file__).resolve().parent.parent / "public"
 
@@ -31,6 +32,7 @@ def create_app(entorno: Mapping[str, str] | None = None) -> Flask:
     )
     csrf.init_app(app)
     registrar_cabeceras(app)
+    registrar_cierre(app)
 
     @app.errorhandler(404)
     def no_encontrado(_error):
