@@ -6,7 +6,9 @@ CSP = "; ".join(
     (
         "default-src 'self'",
         "script-src 'self'",
-        "style-src https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css",
+        "style-src 'self' https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css",
+        "font-src https://cdn.jsdelivr.net/npm/@fontsource-variable/lora@6.0.3/files/"
+        " https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@6.0.1/files/",
         "img-src 'self' data:",  # Pico incluye sus iconos como data:
         "object-src 'none'",
         "base-uri 'none'",

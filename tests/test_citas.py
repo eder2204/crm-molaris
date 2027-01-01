@@ -192,7 +192,7 @@ def test_la_ficha_muestra_las_citas(client, supabase):
     supabase.responde("GET", "/rest/v1/notas", [])
     supabase.responde("GET", CITAS, [CITA, {**CITA, "id": 8, "estado": "cancelada"}])
     html = client.get(f"/pacientes/{ID}").text
-    assert "Jueves, 15 de julio de 2027, 10:00–10:30" in html
+    assert "Jueves, 15 de julio de 2027" in html and "10:00–10:30" in html
     assert "/citas/7/cancelar" in html and "/citas/8/cancelar" not in html
 
 

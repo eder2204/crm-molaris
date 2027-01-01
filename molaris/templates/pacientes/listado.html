@@ -1,12 +1,15 @@
 {% extends "base.html" %}
+{% from "_etiqueta.html" import etiqueta %}
 {% block titulo %}Pacientes{% endblock %}
 {% block contenido %}
-<h1>Pacientes</h1>
-<p><a href="{{ url_for('pacientes.nuevo') }}" role="button">Nuevo paciente</a></p>
-<form method="get" action="{{ url_for('pacientes.listado') }}" role="search">
-  <div class="grid">
-    <label>Nombre o teléfono
-      <input type="search" name="q" value="{{ q }}" maxlength="100">
+<div class="encabezado">
+  <h1>Pacientes</h1>
+  <a href="{{ url_for('pacientes.nuevo') }}" role="button">Nuevo paciente</a>
+</div>
+<search class="tarjeta">
+  <form class="filtros" method="get" action="{{ url_for('pacientes.listado') }}">
+    <label class="ancho">Nombre o teléfono
+      <input type="text" name="q" value="{{ q }}" maxlength="100" enterkeyhint="search">
     </label>
     <label>Estado
       <select name="estado">
@@ -16,27 +19,34 @@
         {% endfor %}
       </select>
     </label>
+    <button type="submit">Buscar</button>
+  </form>
+</search>
+<div class="tarjeta">
+  {% if pacientes %}
+  <div class="overflow-auto">
+  <table>
+    <thead><tr><th>Nombre</th><th>Teléfono</th><th class="opcional">Correo</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for p in pacientes %}
+      <tr>
+        <td><a href="{{ url_for('pacientes.ficha', paciente_id=p.id) }}">{{ p.nombre }}</a></td>
+        <td>{{ p.telefono }}</td>
+        <td class="opcional">{{ p.email or "—" }}</td>
+        <td>{{ etiqueta(p.estado) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
   </div>
-  <button type="submit">Buscar</button>
-</form>
-{% if pacientes %}
-<div class="overflow-auto">
-<table>
-  <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th></tr></thead>
-  <tbody>
-    {% for p in pacientes %}
-    <tr><td><a href="{{ url_for('pacientes.ficha', paciente_id=p.id) }}">{{ p.nombre }}</a></td><td>{{ p.telefono }}</td><td>{{ p.email or "—" }}</td><td>{{ p.estado|capitalize }}</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+  {% else %}
+  <p>No hay pacientes que mostrar.</p>
+  {% endif %}
+  {% if pagina > 1 or hay_mas %}
+  <div class="paginas" role="navigation" aria-label="Páginas">
+    <span>{% if pagina > 1 %}<a href="{{ url_for('pacientes.listado', q=q, estado=estado, pagina=pagina - 1) }}">Anterior</a>{% endif %}</span>
+    <span>{% if hay_mas %}<a href="{{ url_for('pacientes.listado', q=q, estado=estado, pagina=pagina + 1) }}">Siguiente</a>{% endif %}</span>
+  </div>
+  {% endif %}
 </div>
-{% else %}
-<p>No hay pacientes que mostrar.</p>
-{% endif %}
-<nav aria-label="Páginas">
-  <ul>
-    {% if pagina > 1 %}<li><a href="{{ url_for('pacientes.listado', q=q, estado=estado, pagina=pagina - 1) }}">Anterior</a></li>{% endif %}
-    {% if hay_mas %}<li><a href="{{ url_for('pacientes.listado', q=q, estado=estado, pagina=pagina + 1) }}">Siguiente</a></li>{% endif %}
-  </ul>
-</nav>
 {% endblock %}

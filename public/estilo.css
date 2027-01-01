@@ -1,0 +1,477 @@
+/* Estilo de Molaris, sobre Pico.css. Paleta: verde oscuro, verde claro y crema. */
+
+@font-face {
+  font-family: "Lora Variable";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/lora@6.0.3/files/lora-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Figtree Variable";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@6.0.1/files/figtree-latin-wght-normal.woff2") format("woff2");
+}
+
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+  --verde: #143c36;
+  --verde-medio: #2b6157;
+  --verde-claro: #dcebe4;
+  --crema: #fbf8f3;
+  --borde: #e5dfd4;
+  --serifa: "Lora Variable", Georgia, serif;
+
+  --pico-font-family: "Figtree Variable", system-ui, sans-serif;
+  --pico-font-size: 100%;
+  --pico-background-color: var(--crema);
+  --pico-color: #26332f;
+  --pico-muted-color: #5c6a65;
+  --pico-h1-color: var(--verde);
+  --pico-h2-color: var(--verde);
+  --pico-h3-color: var(--verde);
+  --pico-primary: var(--verde-medio);
+  --pico-primary-hover: var(--verde);
+  --pico-primary-underline: rgb(43 97 87 / 40%);
+  --pico-primary-background: var(--verde);
+  --pico-primary-border: var(--verde);
+  --pico-primary-hover-background: var(--verde-medio);
+  --pico-primary-hover-border: var(--verde-medio);
+  --pico-primary-focus: rgb(43 97 87 / 35%);
+  --pico-primary-inverse: #fff;
+  --pico-secondary-background: var(--verde-claro);
+  --pico-secondary-border: var(--verde-claro);
+  --pico-secondary-inverse: var(--verde);
+  --pico-secondary-hover-background: #c8ddd3;
+  --pico-secondary-hover-border: #c8ddd3;
+  --pico-secondary-focus: rgb(43 97 87 / 35%);
+  --pico-form-element-background-color: #fff;
+  --pico-form-element-border-color: #8a9691;
+  --pico-form-element-active-border-color: var(--verde-medio);
+  --pico-form-element-focus-color: var(--verde-medio);
+  --pico-border-radius: 0.75rem;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serifa);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  --pico-font-size: 2rem;
+  margin-bottom: 0;
+}
+
+h2 {
+  --pico-font-size: 1.35rem;
+}
+
+/* Cabecera */
+body > .cabecera {
+  padding-block: 0;
+  background: var(--verde);
+  color: #fff;
+}
+
+.cabecera nav {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.cabecera nav li {
+  padding-block: 0.75rem;
+}
+
+.cabecera a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.cabecera a:is(:hover, [aria-current]) {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+.cabecera form,
+.cabecera button {
+  margin: 0;
+}
+
+.cabecera button {
+  padding: 0.35rem 1rem;
+  border-color: var(--verde-claro);
+  background: transparent;
+  color: #fff;
+}
+
+.cabecera :is(a, button):focus-visible {
+  outline: 2px solid var(--verde-claro);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 2.5rem;
+}
+
+.logo text {
+  font-family: var(--serifa);
+  font-size: 29px;
+  font-weight: 600;
+}
+
+.logo-brillo {
+  fill: none;
+  stroke: var(--verde-medio);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Botones */
+button,
+[type="submit"],
+[role="button"] {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+main :is(button, [role="button"]) {
+  width: auto;
+  margin-bottom: 0;
+  padding: 0.6rem 1.4rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-block: 1.25rem 0;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.encabezado .acciones {
+  margin: 0;
+}
+
+/* Tarjetas */
+body > main {
+  padding-block: 2rem 4rem;
+}
+
+.tarjeta {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 6px 24px rgb(20 60 54 / 7%);
+}
+
+.tarjeta > :last-child {
+  margin-bottom: 0;
+}
+
+.estrecha {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.tarjeta > h1 {
+  margin-bottom: 1rem;
+}
+
+.aviso {
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.aviso-error {
+  background: #f6dfdb;
+  color: #7d261b;
+}
+
+.aviso > :last-child {
+  margin-bottom: 0;
+}
+
+/* Búsqueda: todos los campos y el botón, alineados por abajo y con la misma altura */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin: 0;
+}
+
+.filtros label {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.filtros .ancho {
+  flex-grow: 3;
+}
+
+.filtros :is(input, select) {
+  height: 3rem;
+  margin: 0.25rem 0 0;
+  border-radius: 0.75rem;
+}
+
+.filtros button {
+  height: 3rem;
+  padding-block: 0;
+}
+
+/* Etiquetas de estado */
+.etiqueta {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etiqueta-activo,
+.etiqueta-reservada {
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.etiqueta-lead {
+  background: #fbebd0;
+  color: #74470a;
+}
+
+.etiqueta-inactivo {
+  background: #ebe7df;
+  color: #55504a;
+}
+
+.etiqueta-cancelada {
+  background: #f6dfdb;
+  color: #7d261b;
+}
+
+/* Tabla, ficha, citas y notas */
+table {
+  margin: 0;
+}
+
+table :is(th, td) {
+  background: transparent;
+}
+
+thead th {
+  color: var(--pico-muted-color);
+  font-size: 0.9rem;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.datos dt {
+  color: var(--pico-muted-color);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--borde);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.cita strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.junto {
+  white-space: nowrap;
+}
+
+.cita-detalle {
+  flex: 1 1 12rem;
+}
+
+.cita-cancelada :is(strong, .cita-detalle) {
+  color: var(--pico-muted-color);
+  text-decoration: line-through;
+}
+
+.nota {
+  margin: 1.25rem 0 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--verde-claro);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.nota small {
+  color: var(--pico-muted-color);
+}
+
+.texto-nota {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.paginas {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+/* Login */
+body > .pagina-login {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding-block: 1.5rem;
+}
+
+.pagina-login > div {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.pagina-login .tarjeta {
+  margin: 0;
+  padding: 2.25rem 2rem;
+}
+
+.pagina-login .logo {
+  height: 3.5rem;
+  margin: 0 auto 1.25rem;
+  color: var(--verde);
+}
+
+.pagina-login h1 {
+  --pico-font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.pagina-login button {
+  width: 100%;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+  h1 {
+    --pico-font-size: 1.6rem;
+  }
+
+  body > main {
+    padding-block: 1.25rem 3rem;
+  }
+
+  .tarjeta {
+    padding: 1.15rem;
+  }
+
+  .cabecera .logo {
+    height: 2rem;
+  }
+
+  .cabecera nav li {
+    padding-inline: 0.4rem;
+  }
+
+  .filtros label,
+  .filtros button {
+    flex: 1 1 100%;
+  }
+
+  /* Cada paciente en dos líneas: nombre arriba; teléfono y estado debajo */
+  thead,
+  .opcional {
+    display: none;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .cabecera .logo {
+    height: 1.6rem;
+  }
+
+  .cabecera nav li {
+    padding-inline: 0.25rem;
+    font-size: 0.9rem;
+  }
+
+  .cabecera button {
+    padding-inline: 0.75rem;
+  }
+}

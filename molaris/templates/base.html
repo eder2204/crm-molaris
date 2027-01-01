@@ -1,36 +1,43 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143C36">
   <title>{% block titulo %}Molaris{% endblock %} · Molaris</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css"
         integrity="sha256-+8mmP8n8n3LRL9f8mAbhH6n3euT5ytFGsnADoRGbo9s=" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
   <script src="{{ url_for('static', filename='envio.js') }}" defer></script>
 </head>
 <body>
-  <header class="container">
-    <nav aria-label="Principal">
-      <ul><li><strong>Molaris</strong></li></ul>
+  {% block cabecera %}
+  <header class="cabecera">
+    <nav class="container" aria-label="Principal">
+      <ul><li><a href="/">{% include "_logo.html" %}</a></li></ul>
       {% if session.supabase %}
       <ul>
-        <li><a href="{{ url_for('pacientes.listado') }}">Pacientes</a></li>
-        <li><a href="{{ url_for('citas.agenda') }}">Citas</a></li>
+        <li><a href="{{ url_for('pacientes.listado') }}"{% if request.blueprint in ("pacientes", "notas") %} aria-current="page"{% endif %}>Pacientes</a></li>
+        <li><a href="{{ url_for('citas.agenda') }}"{% if request.blueprint == "citas" %} aria-current="page"{% endif %}>Citas</a></li>
         <li>
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="secondary">Salir</button>
+            <button type="submit">Salir</button>
           </form>
         </li>
       </ul>
       {% endif %}
     </nav>
   </header>
-  <main class="container">
-    {% for mensaje in get_flashed_messages()|unique %}
-    <article role="status">{{ mensaje }}</article>
-    {% endfor %}
-    {% block contenido %}{% endblock %}
+  {% endblock %}
+  <main class="container {% block clase %}{% endblock %}">
+    <div>
+      {% for mensaje in get_flashed_messages()|unique %}
+      <p class="aviso" role="status">{{ mensaje }}</p>
+      {% endfor %}
+      {% block contenido %}{% endblock %}
+    </div>
   </main>
 </body>
 </html>

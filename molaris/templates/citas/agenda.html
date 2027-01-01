@@ -1,34 +1,37 @@
 {% extends "base.html" %}
+{% from "_etiqueta.html" import etiqueta %}
 {% block titulo %}Citas{% endblock %}
 {% block contenido %}
-<h1>Citas</h1>
-<p><a href="{{ url_for('citas.nueva') }}" role="button">Nueva cita</a></p>
-<form method="get" action="{{ url_for('citas.agenda') }}">
-  <label>Semana desde el día
-    <input type="date" name="desde" value="{{ desde.isoformat() }}" required>
-  </label>
-  <button type="submit">Ver semana</button>
-</form>
+<div class="encabezado">
+  <h1>Citas</h1>
+  <a href="{{ url_for('citas.nueva') }}" role="button">Nueva cita</a>
+</div>
+<div class="tarjeta">
+  <form class="filtros" method="get" action="{{ url_for('citas.agenda') }}">
+    <label>Semana desde el día
+      <input type="date" name="desde" value="{{ desde.isoformat() }}" required>
+    </label>
+    <button type="submit">Ver semana</button>
+  </form>
+  <div class="paginas" role="navigation" aria-label="Semanas">
+    <a href="{{ url_for('citas.agenda', desde=anterior.isoformat()) }}">Semana anterior</a>
+    <a href="{{ url_for('citas.agenda', desde=siguiente.isoformat()) }}">Semana siguiente</a>
+  </div>
+</div>
 <p>Del {{ desde|fecha }} al {{ ultimo|fecha }}.</p>
 {% for dia, citas in dias %}
-<section>
+<section class="tarjeta">
   <h2>{{ dia|fecha|capitalize }}</h2>
   {% for c in citas %}
-  <article class="cita">
+  <article class="cita cita-{{ c.estado }}">
     <strong>{{ c.inicio|hora }}–{{ c.fin|hora }}</strong>
-    <span><a href="{{ url_for('pacientes.ficha', paciente_id=c.paciente_id) }}">{{ c.pacientes.nombre }}</a> · {{ c.servicios.nombre }}</span>
-    <span>{{ c.estado|capitalize }}</span>
+    <span class="cita-detalle"><a href="{{ url_for('pacientes.ficha', paciente_id=c.paciente_id) }}">{{ c.pacientes.nombre }}</a> · {{ c.servicios.nombre }}</span>
+    {{ etiqueta(c.estado) }}
     {% if c.estado == "reservada" %}<a href="{{ url_for('citas.cancelar', cita_id=c.id) }}">Cancelar<span class="solo-lector"> la cita de {{ c.pacientes.nombre }}</span></a>{% endif %}
   </article>
   {% endfor %}
 </section>
 {% else %}
-<p>No hay citas en estos días.</p>
+<p class="tarjeta">No hay citas en estos días.</p>
 {% endfor %}
-<nav aria-label="Semanas">
-  <ul>
-    <li><a href="{{ url_for('citas.agenda', desde=anterior.isoformat()) }}">Semana anterior</a></li>
-    <li><a href="{{ url_for('citas.agenda', desde=siguiente.isoformat()) }}">Semana siguiente</a></li>
-  </ul>
-</nav>
 {% endblock %}
