@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Reservar cita{% endblock %}
+{% block contenido %}
+<div class="tarjeta estrecha">
+<h1>Reservar cita para {{ p.nombre }}</h1>
+{% if error %}<p class="aviso aviso-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('citas.nueva') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="paciente" value="{{ p.id }}">
+  <label>Servicio
+    <select name="servicio" required>
+      <option value="">Elige un servicio</option>
+      {% for s in servicios %}
+      <option value="{{ s.id }}"{% if s.id|string == servicio %} selected{% endif %}>{{ s.nombre }} ({{ s.minutos }} min)</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Fecha y hora de inicio
+    <input type="datetime-local" name="inicio" value="{{ inicio }}" required aria-describedby="horario">
+    <small id="horario">De lunes a viernes, de 9:00 a 14:00 y de 16:00 a 20:00. La cita debe terminar dentro del horario.</small>
+  </label>
+  <div class="acciones">
+    <button type="submit">Reservar</button>
+    <a href="{{ url_for('pacientes.ficha', paciente_id=p.id) }}">Volver sin cambios</a>
+  </div>
+</form>
+</div>
+{% endblock %}

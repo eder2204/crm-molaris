@@ -3,8 +3,9 @@
 {% macro aviso(campo) %}{% if errores[campo] %}<small id="error-{{ campo }}">{{ errores[campo] }}</small>{% endif %}{% endmacro %}
 {% macro estado_campo(campo) %}{% if errores[campo] %} aria-invalid="true" aria-describedby="error-{{ campo }}"{% endif %}{% endmacro %}
 {% block contenido %}
+<div class="tarjeta estrecha">
 <h1>{{ titulo }}</h1>
-{% if aviso_general %}<p role="alert"><strong>{{ aviso_general }}</strong></p>{% endif %}
+{% if aviso_general %}<p class="aviso" role="alert">{{ aviso_general }}</p>{% endif %}
 <form method="post" action="{{ accion }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if nuevo_id %}<input type="hidden" name="id" value="{{ nuevo_id }}">{% endif %}
@@ -28,7 +29,10 @@
     </select>
     {{ aviso("estado") }}
   </label>
-  <button type="submit">Guardar</button>
+  <div class="acciones">
+    <button type="submit">Guardar</button>
+    <a href="{{ volver }}">Volver sin cambios</a>
+  </div>
 </form>
-<p><a href="{{ volver }}">Cancelar</a></p>
+</div>
 {% endblock %}

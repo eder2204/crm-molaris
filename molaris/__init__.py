@@ -7,9 +7,10 @@ from pathlib import Path
 from flask import Flask, redirect, url_for
 from flask_wtf.csrf import CSRFProtect
 
-from . import auth, pacientes
+from . import auth, citas, notas, pacientes
 from .config import leer_config
 from .errores import registrar_errores
+from .horas import fecha, hora
 from .seguridad import registrar_cabeceras
 from .supa import registrar_cierre
 
@@ -36,8 +37,12 @@ def create_app(entorno: Mapping[str, str] | None = None) -> Flask:
     registrar_cabeceras(app)
     registrar_cierre(app)
     registrar_errores(app)
+    app.add_template_filter(fecha)
+    app.add_template_filter(hora)
     app.register_blueprint(auth.bp)
     app.register_blueprint(pacientes.bp)
+    app.register_blueprint(notas.bp)
+    app.register_blueprint(citas.bp)
 
     @app.get("/")
     def inicio():

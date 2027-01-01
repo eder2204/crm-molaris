@@ -1,11 +1,25 @@
 {% extends "base.html" %}
 {% block titulo %}Dar de baja{% endblock %}
 {% block contenido %}
-<h1>Dar de baja a {{ p.nombre }}</h1>
-<p>Pasará a estado inactivo. Sus datos se conservan y puedes reactivarlo desde «Editar».</p>
-<form method="post" action="{{ url_for('pacientes.baja', paciente_id=p.id) }}">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <button type="submit">Sí, dar de baja</button>
-</form>
-<p><a href="{{ url_for('pacientes.ficha', paciente_id=p.id) }}">Cancelar</a></p>
+<div class="tarjeta estrecha">
+  <h1>Dar de baja a {{ p.nombre }}</h1>
+  <p>Pasará a estado inactivo. Sus datos se conservan y puedes reactivarlo desde «Editar».</p>
+  {% if futuras %}
+  <div class="aviso aviso-error" role="alert">
+    <p><strong>Tiene citas pendientes, que no se cancelan con la baja:</strong></p>
+    <ul>
+      {% for c in futuras %}
+      <li>{{ c.servicios.nombre }}: {{ c.inicio|fecha }}, {{ c.inicio|hora }}. <a href="{{ url_for('citas.cancelar', cita_id=c.id) }}">Cancelar esta cita</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('pacientes.baja', paciente_id=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="acciones">
+      <button type="submit">Sí, dar de baja</button>
+      <a href="{{ url_for('pacientes.ficha', paciente_id=p.id) }}">Volver sin cambios</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

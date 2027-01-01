@@ -1,17 +1,58 @@
 {% extends "base.html" %}
+{% from "_etiqueta.html" import etiqueta %}
 {% block titulo %}{{ p.nombre }}{% endblock %}
 {% block contenido %}
-<h1>{{ p.nombre }}</h1>
-<dl>
-  <dt>Teléfono</dt><dd>{{ p.telefono }}</dd>
-  <dt>Correo electrónico</dt><dd>{{ p.email or "Sin correo" }}</dd>
-  <dt>Estado</dt><dd>{{ p.estado|capitalize }}</dd>
-</dl>
-<p>
-  <a href="{{ url_for('pacientes.editar', paciente_id=p.id) }}" role="button">Editar</a>
-  {% if p.estado != "inactivo" %}
-  <a href="{{ url_for('pacientes.baja', paciente_id=p.id) }}" role="button" class="secondary">Dar de baja</a>
-  {% endif %}
-</p>
 <p><a href="{{ url_for('pacientes.listado') }}">Volver a pacientes</a></p>
+<div class="encabezado">
+  <h1>{{ p.nombre }}</h1>
+  <div class="acciones">
+    {% if p.estado != "inactivo" %}
+    <a href="{{ url_for('citas.nueva', paciente=p.id) }}" role="button">Reservar cita</a>
+    {% endif %}
+    <a href="{{ url_for('pacientes.editar', paciente_id=p.id) }}" role="button" class="secondary">Editar</a>
+    {% if p.estado != "inactivo" %}
+    <a href="{{ url_for('pacientes.baja', paciente_id=p.id) }}">Dar de baja</a>
+    {% endif %}
+  </div>
+</div>
+<div class="tarjeta">
+  <dl class="datos">
+    <div><dt>Teléfono</dt><dd>{{ p.telefono }}</dd></div>
+    <div><dt>Correo electrónico</dt><dd>{{ p.email or "Sin correo" }}</dd></div>
+    <div><dt>Estado</dt><dd>{{ etiqueta(p.estado) }}</dd></div>
+  </dl>
+</div>
+<section class="tarjeta" aria-labelledby="titulo-citas">
+  <h2 id="titulo-citas">Citas</h2>
+  {% for c in citas %}
+  <article class="cita cita-{{ c.estado }}">
+    <strong>{{ c.inicio|fecha|capitalize }}, <span class="junto">{{ c.inicio|hora }}–{{ c.fin|hora }}</span></strong>
+    <span class="cita-detalle">{{ c.servicios.nombre }}</span>
+    {{ etiqueta(c.estado) }}
+    {% if c.estado == "reservada" %}<a href="{{ url_for('citas.cancelar', cita_id=c.id) }}">Cancelar<span class="solo-lector"> la cita</span></a>{% endif %}
+  </article>
+  {% else %}
+  <p>Este paciente no tiene citas.</p>
+  {% endfor %}
+</section>
+<section class="tarjeta" aria-labelledby="titulo-notas">
+  <h2 id="titulo-notas">Notas</h2>
+  <form method="post" action="{{ url_for('notas.crear', paciente_id=p.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="marca" value="{{ marca }}">
+    <label>Nueva nota
+      <textarea name="texto" rows="3" maxlength="2000" required{% if error_nota %} aria-invalid="true" aria-describedby="error-nota"{% endif %}>{{ nota }}</textarea>
+      {% if error_nota %}<small id="error-nota">{{ error_nota }}</small>{% endif %}
+    </label>
+    <button type="submit">Guardar nota</button>
+  </form>
+  {% for n in notas %}
+  <article class="nota">
+    <small>{{ n.creado_en|fecha|capitalize }}, {{ n.creado_en|hora }}</small>
+    <p class="texto-nota">{{ n.texto }}</p>
+  </article>
+  {% else %}
+  <p>Este paciente no tiene notas.</p>
+  {% endfor %}
+</section>
 {% endblock %}
