@@ -51,6 +51,24 @@ class SupabaseFalso:
         return json.loads(self.peticiones[indice].content)
 
 
+def sesion_supabase(acceso="token-a", refresco="refresco-a"):
+    """Respuesta de Supabase Auth al entrar o renovar la sesión."""
+    return {
+        "access_token": acceso,
+        "refresh_token": refresco,
+        "token_type": "bearer",
+        "expires_in": 3600,
+        "user": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "aud": "authenticated",
+            "email": "recepcion@molaris.test",
+            "app_metadata": {},
+            "user_metadata": {},
+            "created_at": "2026-01-01T00:00:00Z",
+        },
+    }
+
+
 class ClienteDePruebas(FlaskClient):
     def entrar(self, acceso="token-a", refresco="refresco-a", caduca_en=3600):
         with self.session_transaction() as sesion:

@@ -4,9 +4,10 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, url_for
 from flask_wtf.csrf import CSRFProtect
 
+from . import auth, pacientes
 from .config import leer_config
 from .seguridad import registrar_cabeceras
 from .supa import registrar_cierre
@@ -33,6 +34,12 @@ def create_app(entorno: Mapping[str, str] | None = None) -> Flask:
     csrf.init_app(app)
     registrar_cabeceras(app)
     registrar_cierre(app)
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(pacientes.bp)
+
+    @app.get("/")
+    def inicio():
+        return redirect(url_for("pacientes.listado"))
 
     @app.errorhandler(404)
     def no_encontrado(_error):

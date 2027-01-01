@@ -12,6 +12,17 @@
   <header class="container">
     <nav aria-label="Principal">
       <ul><li><strong>Molaris</strong></li></ul>
+      {% if session.supabase %}
+      <ul>
+        <li><a href="{{ url_for('pacientes.listado') }}">Pacientes</a></li>
+        <li>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secondary">Salir</button>
+          </form>
+        </li>
+      </ul>
+      {% endif %}
     </nav>
   </header>
   <main class="container">
