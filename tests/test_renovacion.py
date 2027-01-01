@@ -63,3 +63,32 @@ def test_dos_usuarios_a_la_vez_no_mezclan_sesiones(app, supabase):
     luis.get("/pacientes")
     assert acceso_de(ana) == "token-ana-2"
     assert acceso_de(luis) == "token-luis"
+
+
+OCHO_HORAS = 8 * 60 * 60
+
+
+@pytest.mark.parametrize("respuesta_logout", [None, httpx.ConnectError("sin red")])
+def test_la_sesion_caduca_a_las_8_horas(client, supabase, respuesta_logout):
+    supabase.responde("POST", "/auth/v1/logout", respuesta_logout, estado=204)
+    respuesta = client.entrar(hace=OCHO_HORAS).get("/pacientes", follow_redirects=True)
+    assert respuesta.request.path == "/login"
+    assert "Tu sesión ha caducado" in respuesta.text
+    assert acceso_de(client) is None
+
+
+def test_la_sesion_sigue_abierta_antes_de_las_8_horas(client, supabase):
+    preparar_listado(supabase)
+    assert client.entrar(hace=OCHO_HORAS - 60).get("/pacientes").status_code == 200
+
+
+def test_renovar_el_token_no_alarga_las_8_horas(client, supabase):
+    supabase.responde("POST", TOKEN, sesion_supabase("token-nuevo"))
+    preparar_listado(supabase)
+    client.entrar(caduca_en=-10, hace=7 * 60 * 60)
+    with client.session_transaction() as sesion:
+        inicio = sesion[CLAVE_SESION]["inicio"]
+    client.get("/pacientes")
+    with client.session_transaction() as sesion:
+        assert sesion[CLAVE_SESION]["acceso"] == "token-nuevo"
+        assert sesion[CLAVE_SESION]["inicio"] == inicio

@@ -25,17 +25,20 @@ CREDENCIALES_INCORRECTAS = "Correo o contraseña incorrectos."
 DEMASIADOS_INTENTOS = "Demasiados intentos. Espera unos minutos y vuelve a probar."
 SESION_CADUCADA = "Tu sesión ha caducado. Vuelve a entrar."
 MARGEN_RENOVACION = 60  # segundos
+DURACION_MAXIMA = 8 * 60 * 60  # segundos desde el login, aunque haya actividad
 
 
 def hay_sesion() -> bool:
     return CLAVE_SESION in session
 
 
-def guardar_sesion(sesion: Session) -> None:
+def guardar_sesion(sesion: Session, inicio: int) -> None:
+    """`inicio` es la hora del login: las renovaciones la conservan."""
     session[CLAVE_SESION] = {
         "acceso": sesion.access_token,
         "refresco": sesion.refresh_token,
         "caduca": sesion.expires_at or int(time.time()) + sesion.expires_in,
+        "inicio": inicio,
     }
 
 
@@ -48,6 +51,9 @@ def exigir_sesion():
     if not hay_sesion():
         return redirect(url_for("auth.login"))
     datos = session[CLAVE_SESION]
+    if time.time() - datos.get("inicio", 0) >= DURACION_MAXIMA:
+        revocar(datos)
+        return cerrar_por_caducidad()
     if not _por_caducar(datos):
         return None
 
@@ -59,8 +65,20 @@ def exigir_sesion():
         raise ServicioNoDisponible from error
     except AuthError as error:
         raise ServicioNoDisponible from error
-    guardar_sesion(respuesta.session)
+    guardar_sesion(respuesta.session, datos["inicio"])
     return None
+
+
+def revocar(datos: dict) -> None:
+    """Cierra la sesión en Supabase. Si falla, en este navegador se cierra igualmente."""
+    try:
+        auth = crear_cliente().auth
+        token = datos["acceso"]
+        if _por_caducar(datos):  # Supabase no revoca la sesión con un token caducado
+            token = auth.refresh_session(datos["refresco"]).session.access_token
+        auth.admin.sign_out(token, "local")
+    except AuthError as error:
+        current_app.logger.warning("Cierre de sesión no confirmado: %s", type(error).__name__)
 
 
 def cerrar_por_caducidad():
@@ -95,7 +113,7 @@ def login():
     except AuthError:
         return _login_fallido(SIN_CONEXION, correo, 503)
 
-    guardar_sesion(respuesta.session)
+    guardar_sesion(respuesta.session, int(time.time()))
     # Destino fijo: no se lee ningún parámetro, así no hay redirecciones a otras webs.
     return redirect(url_for("pacientes.listado"))
 
@@ -107,17 +125,8 @@ def _login_fallido(mensaje: str, correo: str, estado: int):
 @bp.post("/logout")
 def logout():
     if hay_sesion():
-        datos = session[CLAVE_SESION]
+        revocar(session.pop(CLAVE_SESION))
         session.clear()
-        try:
-            auth = crear_cliente().auth
-            token = datos["acceso"]
-            if _por_caducar(datos):  # Supabase no revoca la sesión con un token caducado
-                token = auth.refresh_session(datos["refresco"]).session.access_token
-            auth.admin.sign_out(token, "local")
-        except AuthError as error:
-            # En este navegador la sesión ya está cerrada.
-            current_app.logger.warning("Logout no confirmado: %s", type(error).__name__)
     return redirect(url_for("auth.login"))
 
 

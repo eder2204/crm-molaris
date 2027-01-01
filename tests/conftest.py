@@ -70,12 +70,14 @@ def sesion_supabase(acceso="token-a", refresco="refresco-a"):
 
 
 class ClienteDePruebas(FlaskClient):
-    def entrar(self, acceso="token-a", refresco="refresco-a", caduca_en=3600):
+    def entrar(self, acceso="token-a", refresco="refresco-a", caduca_en=3600, hace=0):
+        """Inicia sesión sin pasar por el formulario. `hace`: segundos desde el login."""
         with self.session_transaction() as sesion:
             sesion[CLAVE_SESION] = {
                 "acceso": acceso,
                 "refresco": refresco,
                 "caduca": int(time.time()) + caduca_en,
+                "inicio": int(time.time()) - hace,
             }
         return self
 
