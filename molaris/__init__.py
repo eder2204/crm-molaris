@@ -8,6 +8,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
 
 from .config import leer_config
+from .seguridad import registrar_cabeceras
 
 PUBLICO = Path(__file__).resolve().parent.parent / "public"
 
@@ -29,6 +30,7 @@ def create_app(entorno: Mapping[str, str] | None = None) -> Flask:
         WTF_CSRF_TIME_LIMIT=None,  # válido mientras dure la sesión
     )
     csrf.init_app(app)
+    registrar_cabeceras(app)
 
     @app.errorhandler(404)
     def no_encontrado(_error):
