@@ -31,3 +31,25 @@ def test_clave_no_publica_no_arranca_ni_se_muestra(clave):
     traza = "".join(traceback.format_exception(error.value))
     assert "SUPABASE_KEY" in str(error.value)
     assert clave.strip() not in traza
+
+
+def test_secreto_de_32_caracteres_arranca():
+    assert create_app({**ENTORNO, "FLASK_SECRET_KEY": "x" * 32})
+
+
+@pytest.mark.parametrize(
+    ("variable", "valor"),
+    [
+        ("SUPABASE_URL", "http://molaris.test"),
+        ("SUPABASE_URL", "molaris.test"),
+        ("SUPABASE_URL", "https://"),
+        ("SUPABASE_URL", "https://[molaris"),
+        ("FLASK_SECRET_KEY", "z" * 31),
+    ],
+)
+def test_valor_no_valido_no_arranca_ni_se_muestra(variable, valor):
+    with pytest.raises(ConfiguracionInvalida) as error:
+        create_app({**ENTORNO, variable: valor})
+    assert variable in str(error.value)
+    if valor != "https://":  # el propio mensaje indica que debe empezar así
+        assert valor not in "".join(traceback.format_exception(error.value))

@@ -15,7 +15,7 @@ from molaris.supa import CLAVE_SESION
 ENTORNO = {
     "SUPABASE_URL": "https://molaris.test",
     "SUPABASE_KEY": "sb_publishable_prueba",
-    "FLASK_SECRET_KEY": "solo-para-pruebas",
+    "FLASK_SECRET_KEY": "solo-para-pruebas-sin-valor-real-0123456789",
 }
 
 

@@ -4,8 +4,10 @@ import base64
 import binascii
 import json
 from collections.abc import Mapping
+from urllib.parse import urlsplit
 
 VARIABLES = ("SUPABASE_URL", "SUPABASE_KEY", "FLASK_SECRET_KEY")
+LONGITUD_MINIMA_SECRETO = 32
 
 
 class ConfiguracionInvalida(RuntimeError):
@@ -39,10 +41,25 @@ def _validar_clave(clave: str) -> None:
     raise ConfiguracionInvalida("SUPABASE_KEY no es una clave publicable de Supabase.")
 
 
+def _validar_url(url: str) -> None:
+    try:
+        partes = urlsplit(url)
+        valida = partes.scheme == "https" and bool(partes.hostname)
+    except ValueError:
+        valida = False
+    if not valida:
+        raise ConfiguracionInvalida("SUPABASE_URL debe ser una dirección https://.")
+
+
 def leer_config(entorno: Mapping[str, str]) -> dict[str, str]:
     valores = {nombre: (entorno.get(nombre) or "").strip() for nombre in VARIABLES}
     faltan = [nombre for nombre, valor in valores.items() if not valor]
     if faltan:
         raise ConfiguracionInvalida(f"Faltan variables de entorno: {', '.join(faltan)}")
+    _validar_url(valores["SUPABASE_URL"])
     _validar_clave(valores["SUPABASE_KEY"])
+    if len(valores["FLASK_SECRET_KEY"]) < LONGITUD_MINIMA_SECRETO:
+        raise ConfiguracionInvalida(
+            f"FLASK_SECRET_KEY debe tener al menos {LONGITUD_MINIMA_SECRETO} caracteres."
+        )
     return valores
