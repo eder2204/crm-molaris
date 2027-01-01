@@ -145,3 +145,43 @@ def test_formulario_no_valido_no_llama_a_supabase(client, supabase, campo, valor
     assert respuesta.status_code == 400
     assert mensaje in respuesta.text
     assert supabase.peticiones == []
+
+
+ALTA = {**FORMULARIO, "id": ID}
+CREADA = {**LUCIA, "estado": "activo"}
+
+
+def test_el_formulario_de_alta_lleva_un_id(client):
+    html = client.get("/pacientes/nuevo").text
+    assert 'name="id" value="' in html
+
+
+def test_alta(client, supabase):
+    supabase.responde("POST", TABLA, [CREADA], estado=201)
+    assert client.enviar("/pacientes/nuevo", ALTA).location == f"/pacientes/{ID}"
+    assert supabase.cuerpo()["id"] == ID
+
+
+def test_doble_envio_del_alta_no_da_error(client, supabase):
+    supabase.responde("POST", TABLA, REPETIDO, estado=409)
+    supabase.responde("GET", TABLA, [CREADA])
+    respuesta = client.enviar("/pacientes/nuevo", ALTA)
+    assert respuesta.status_code == 302
+    assert respuesta.location == f"/pacientes/{ID}"
+
+
+def test_reenviar_el_alta_con_otros_datos_lleva_a_editar(client, supabase):
+    supabase.responde("POST", TABLA, REPETIDO, estado=409)
+    supabase.responde("GET", TABLA, [CREADA])
+    respuesta = client.enviar("/pacientes/nuevo", {**ALTA, "nombre": "Lucía Peña Gil"})
+    assert "ya estaba creado" in respuesta.text
+    assert 'value="Lucía Peña Gil"' in respuesta.text
+    assert f'action="/pacientes/{ID}/editar"' in respuesta.text
+
+
+def test_alta_con_telefono_de_otro_paciente(client, supabase):
+    supabase.responde("POST", TABLA, REPETIDO, estado=409)
+    supabase.responde("GET", TABLA, [])
+    respuesta = client.enviar("/pacientes/nuevo", ALTA)
+    assert respuesta.status_code == 409
+    assert "Ya existe un paciente con ese teléfono" in respuesta.text

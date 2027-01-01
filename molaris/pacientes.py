@@ -1,7 +1,7 @@
 """Pacientes: listado, búsqueda, ficha, alta, edición y baja."""
 
 import re
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from postgrest.exceptions import APIError
@@ -95,7 +95,7 @@ def leer_formulario() -> tuple[dict, dict]:
     return datos, errores
 
 
-def formulario_edicion(paciente_id: UUID, datos: dict, errores=None, estado=200):
+def formulario_edicion(paciente_id: UUID, datos: dict, errores=None, estado=200, aviso=None):
     return render_template(
         "pacientes/formulario.html",
         titulo="Editar paciente",
@@ -104,7 +104,48 @@ def formulario_edicion(paciente_id: UUID, datos: dict, errores=None, estado=200)
         p=datos,
         errores=errores or {},
         estados=ESTADOS,
+        aviso_general=aviso,
     ), estado
+
+
+def formulario_alta(nuevo_id: UUID, datos: dict, errores=None, estado=200):
+    return render_template(
+        "pacientes/formulario.html",
+        titulo="Nuevo paciente",
+        accion=url_for("pacientes.nuevo"),
+        volver=url_for("pacientes.listado"),
+        nuevo_id=nuevo_id,
+        p=datos,
+        errores=errores or {},
+        estados=ESTADOS,
+    ), estado
+
+
+@bp.route("/nuevo", methods=["GET", "POST"])
+def nuevo():
+    if request.method == "GET":
+        return formulario_alta(uuid4(), {"estado": "lead"})
+
+    # El id viaja en el formulario: un segundo envío choca con el primero y no crea otro paciente.
+    nuevo_id = request.form.get("id", type=UUID) or uuid4()
+    datos, errores = leer_formulario()
+    if errores:
+        return formulario_alta(nuevo_id, datos, errores, 400)
+    try:
+        db().table("pacientes").insert({"id": str(nuevo_id), **datos}).execute()
+    except APIError as error:
+        if error.code != DUPLICADO:
+            raise
+        creado = (
+            db().table("pacientes").select(COLUMNAS).eq("id", str(nuevo_id)).maybe_single()
+        ).execute()
+        if creado is None:
+            return formulario_alta(nuevo_id, datos, {"telefono": TELEFONO_REPETIDO}, 409)
+        if any(creado.data[campo] != valor for campo, valor in datos.items()):
+            aviso = "Este paciente ya estaba creado. Revisa los datos y guarda los cambios."
+            return formulario_edicion(nuevo_id, datos, aviso=aviso)
+    flash("Paciente creado.")
+    return redirect(url_for("pacientes.ficha", paciente_id=nuevo_id))
 
 
 @bp.get("/<uuid:paciente_id>")
