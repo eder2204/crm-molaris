@@ -124,6 +124,9 @@ def cancelar(cita_id):
     if cita["estado"] == "reservada":
         if request.method == "GET":
             return render_template("citas/cancelar.html", c=cita)
-        db().table("citas").update({"estado": "cancelada"}).eq("id", cita_id).execute()
+        cambio = {"estado": "cancelada"}
+        if not db().table("citas").update(cambio).eq("id", cita_id).execute().data:
+            flash("No se ha podido cancelar la cita. Inténtalo de nuevo.")
+            return redirect(_agenda_del(cita["inicio"]))
     flash("Cita cancelada.")
     return redirect(_agenda_del(cita["inicio"]))

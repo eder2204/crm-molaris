@@ -204,3 +204,12 @@ def test_la_baja_avisa_de_las_citas_pendientes(client, supabase):
     parametros = supabase.peticiones[-1].url.params
     assert parametros["estado"] == "eq.reservada"
     assert parametros["inicio"] == f"gte.{AHORA.isoformat()}"
+
+
+def test_cancelar_sin_efecto_no_dice_que_se_ha_cancelado(client, supabase):
+    supabase.responde("GET", CITAS, [CITA])
+    supabase.responde("PATCH", CITAS, [])
+    supabase.responde("GET", CITAS, [CITA])
+    respuesta = client.enviar("/citas/7/cancelar", follow_redirects=True)
+    assert "No se ha podido cancelar la cita" in respuesta.text
+    assert "Cita cancelada." not in respuesta.text
