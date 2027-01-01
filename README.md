@@ -1,0 +1,61 @@
+# Molaris
+
+CRM de una clínica dental ficticia, hecho con Flask y Supabase para una práctica de ASIR. Los pacientes son inventados.
+
+## Instalación
+
+Necesitas Python 3.12 y un proyecto de Supabase con las tablas y RLS ya creadas.
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Copia `.env.example` como `.env` y rellena los valores. `.env` no se sube a Git.
+
+| Variable | Valor |
+|---|---|
+| `SUPABASE_URL` | URL del proyecto de Supabase, con `https://` |
+| `SUPABASE_KEY` | Clave publicable (`sb_publishable_...`). Con una clave secreta, la aplicación no arranca |
+| `FLASK_SECRET_KEY` | Texto aleatorio de al menos 32 caracteres: `python -c "import secrets; print(secrets.token_hex(32))"` |
+
+## Uso
+
+```powershell
+.venv\Scripts\flask.exe run
+```
+
+Abre <http://127.0.0.1:5000> y entra con un usuario creado en el panel de Supabase, porque el registro está desactivado.
+
+## Pruebas
+
+```powershell
+.venv\Scripts\python.exe -m pytest
+.venv\Scripts\python.exe -m ruff check .
+```
+
+Supabase está simulado: las pruebas no usan la red ni leen `.env`.
+
+## Despliegue en Vercel
+
+1. Importa el repositorio en Vercel. Detecta Flask por `requirements.txt` y la variable `app` de `app.py`. La versión de Python sale de `.python-version`.
+2. Añade las tres variables de entorno en la configuración del proyecto.
+3. Despliega.
+
+## Seguridad
+
+- Cada petición usa el token del usuario conectado, así que RLS se aplica siempre.
+- La sesión va en una cookie firmada, no cifrada, que JavaScript no puede leer.
+- La sesión se cierra a las 8 horas del login, aunque haya actividad.
+- Todos los formularios llevan protección CSRF.
+- La baja de un paciente lo pasa a inactivo; no borra sus datos.
+
+## Límites conocidos
+
+- La web no limita los intentos de login; solo se aplican los límites de Supabase.
+- El nombre o teléfono que se busca queda en la URL, y por tanto en el historial y en los registros.
+- El token CSRF no cambia al entrar, para que un doble envío del login no dé error.
+- La cookie solo lleva `Secure` en Vercel. En otro alojamiento con HTTPS habría que activarlo.
+- Las dependencias indirectas no tienen la versión fijada.
+
+La búsqueda distingue tildes: «Garcia» no encuentra «García».

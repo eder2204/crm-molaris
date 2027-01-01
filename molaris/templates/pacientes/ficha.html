@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}{{ p.nombre }}{% endblock %}
+{% block contenido %}
+<h1>{{ p.nombre }}</h1>
+<dl>
+  <dt>Teléfono</dt><dd>{{ p.telefono }}</dd>
+  <dt>Correo electrónico</dt><dd>{{ p.email or "Sin correo" }}</dd>
+  <dt>Estado</dt><dd>{{ p.estado|capitalize }}</dd>
+</dl>
+<p>
+  <a href="{{ url_for('pacientes.editar', paciente_id=p.id) }}" role="button">Editar</a>
+  {% if p.estado != "inactivo" %}
+  <a href="{{ url_for('pacientes.baja', paciente_id=p.id) }}" role="button" class="secondary">Dar de baja</a>
+  {% endif %}
+</p>
+<p><a href="{{ url_for('pacientes.listado') }}">Volver a pacientes</a></p>
+{% endblock %}

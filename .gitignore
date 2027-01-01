@@ -1,4 +1,8 @@
 .env
+.env.*
+!.env.example
+secrets/
+.vercel/
 .venv/
 __pycache__/
 .pytest_cache/

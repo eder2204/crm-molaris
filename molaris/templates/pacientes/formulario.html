@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% macro aviso(campo) %}{% if errores[campo] %}<small id="error-{{ campo }}">{{ errores[campo] }}</small>{% endif %}{% endmacro %}
+{% macro estado_campo(campo) %}{% if errores[campo] %} aria-invalid="true" aria-describedby="error-{{ campo }}"{% endif %}{% endmacro %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% if aviso_general %}<p role="alert"><strong>{{ aviso_general }}</strong></p>{% endif %}
+<form method="post" action="{{ accion }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if nuevo_id %}<input type="hidden" name="id" value="{{ nuevo_id }}">{% endif %}
+  <label>Nombre
+    <input name="nombre" value="{{ p.nombre or '' }}" maxlength="120" required{{ estado_campo("nombre") }}>
+    {{ aviso("nombre") }}
+  </label>
+  <label>Teléfono
+    <input type="tel" name="telefono" value="{{ p.telefono or '' }}" required{{ estado_campo("telefono") }}>
+    {{ aviso("telefono") }}
+  </label>
+  <label>Correo electrónico (opcional)
+    <input type="email" name="email" value="{{ p.email or '' }}"{{ estado_campo("email") }}>
+    {{ aviso("email") }}
+  </label>
+  <label>Estado
+    <select name="estado"{{ estado_campo("estado") }}>
+      {% for opcion in estados %}
+      <option value="{{ opcion }}"{% if opcion == p.estado %} selected{% endif %}>{{ opcion|capitalize }}</option>
+      {% endfor %}
+    </select>
+    {{ aviso("estado") }}
+  </label>
+  <button type="submit">Guardar</button>
+</form>
+<p><a href="{{ volver }}">Cancelar</a></p>
+{% endblock %}
