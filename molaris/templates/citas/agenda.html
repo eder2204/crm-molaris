@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Citas{% endblock %}
+{% block contenido %}
+<h1>Citas</h1>
+<form method="get" action="{{ url_for('citas.agenda') }}">
+  <label>Semana desde el día
+    <input type="date" name="desde" value="{{ desde.isoformat() }}" required>
+  </label>
+  <button type="submit">Ver semana</button>
+</form>
+<p>Del {{ desde|fecha }} al {{ ultimo|fecha }}.</p>
+{% for dia, citas in dias %}
+<section>
+  <h2>{{ dia|fecha|capitalize }}</h2>
+  {% for c in citas %}
+  <article class="cita">
+    <strong>{{ c.inicio|hora }}–{{ c.fin|hora }}</strong>
+    <span><a href="{{ url_for('pacientes.ficha', paciente_id=c.paciente_id) }}">{{ c.pacientes.nombre }}</a> · {{ c.servicios.nombre }}</span>
+    <span>{{ c.estado|capitalize }}</span>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<p>No hay citas en estos días.</p>
+{% endfor %}
+<nav aria-label="Semanas">
+  <ul>
+    <li><a href="{{ url_for('citas.agenda', desde=anterior.isoformat()) }}">Semana anterior</a></li>
+    <li><a href="{{ url_for('citas.agenda', desde=siguiente.isoformat()) }}">Semana siguiente</a></li>
+  </ul>
+</nav>
+{% endblock %}
