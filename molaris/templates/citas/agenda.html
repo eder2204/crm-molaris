@@ -18,6 +18,7 @@
     <strong>{{ c.inicio|hora }}–{{ c.fin|hora }}</strong>
     <span><a href="{{ url_for('pacientes.ficha', paciente_id=c.paciente_id) }}">{{ c.pacientes.nombre }}</a> · {{ c.servicios.nombre }}</span>
     <span>{{ c.estado|capitalize }}</span>
+    {% if c.estado == "reservada" %}<a href="{{ url_for('citas.cancelar', cita_id=c.id) }}">Cancelar<span class="solo-lector"> la cita de {{ c.pacientes.nombre }}</span></a>{% endif %}
   </article>
   {% endfor %}
 </section>

@@ -4,7 +4,7 @@ from datetime import timedelta
 from itertools import groupby
 from uuid import UUID
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from postgrest.exceptions import APIError
 
 from . import horas
@@ -108,3 +108,22 @@ def nueva():
             return formulario(mensaje, 409)
     flash("Cita reservada.")
     return redirect(_agenda_del(inicio))
+
+
+def _buscar_cita(cita_id: int) -> dict:
+    respuesta = db().table("citas").select(COLUMNAS).eq("id", cita_id).maybe_single().execute()
+    if respuesta is None:
+        abort(404)
+    return respuesta.data
+
+
+# El máximo es el de un bigint: un número mayor daría un error en la base de datos.
+@bp.route("/<int(max=9223372036854775807):cita_id>/cancelar", methods=["GET", "POST"])
+def cancelar(cita_id):
+    cita = _buscar_cita(cita_id)
+    if cita["estado"] == "reservada":
+        if request.method == "GET":
+            return render_template("citas/cancelar.html", c=cita)
+        db().table("citas").update({"estado": "cancelada"}).eq("id", cita_id).execute()
+    flash("Cita cancelada.")
+    return redirect(_agenda_del(cita["inicio"]))

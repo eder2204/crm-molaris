@@ -153,3 +153,35 @@ def test_doble_envio_de_la_reserva_no_da_error(client, supabase, con_paciente):
     assert parametros["servicio_id"] == "eq.3"
     assert parametros["inicio"] == "eq.2027-07-15T08:00:00+00:00"
     assert parametros["estado"] == "eq.reservada"
+
+
+def test_cancelar_pide_confirmacion_sin_modificar(client, supabase):
+    supabase.responde("GET", CITAS, [CITA])
+    html = client.get("/citas/7/cancelar").text
+    assert "Sí, cancelar la cita" in html and "de 10:00 a 10:30" in html
+    assert [p.method for p in supabase.peticiones] == ["GET"]
+
+
+def test_cancelar(client, supabase):
+    supabase.responde("GET", CITAS, [CITA])
+    supabase.responde("PATCH", CITAS, [CITA])
+    assert client.enviar("/citas/7/cancelar").location == "/citas?desde=2027-07-15"
+    assert supabase.cuerpo() == {"estado": "cancelada"}
+    assert supabase.peticiones[-1].url.params["id"] == "eq.7"
+
+
+def test_cancelar_dos_veces_no_da_error(client, supabase):
+    supabase.responde("GET", CITAS, [{**CITA, "estado": "cancelada"}])
+    assert client.enviar("/citas/7/cancelar").location == "/citas?desde=2027-07-15"
+    assert [p.method for p in supabase.peticiones] == ["GET"]
+
+
+def test_cancelar_una_cita_inexistente(client, supabase):
+    supabase.responde("GET", CITAS, [])
+    assert client.enviar("/citas/7/cancelar").status_code == 404
+    assert client.get(f"/citas/{10**30}/cancelar").status_code == 404
+
+
+def test_cancelar_sin_csrf(client, supabase):
+    assert client.post("/citas/7/cancelar").location == "/citas/7/cancelar"
+    assert supabase.peticiones == []
