@@ -58,6 +58,7 @@ def test_la_agenda_exige_sesion(app):
 
 LIMPIEZA = {"id": 3, "nombre": "Limpieza", "minutos": 45}
 RESERVA = {"paciente": ID, "servicio": "3", "inicio": "2027-07-15T10:00"}
+SOLAPE = {"code": "23P01", "message": 'violates exclusion constraint "citas_sin_solape"'}
 HORARIO = {"code": "23514", "message": 'violates check constraint "citas_en_horario"'}
 
 
@@ -132,3 +133,23 @@ def test_reserva_sin_paciente(client):
 def test_reserva_sin_csrf(client, supabase):
     assert client.post("/citas/nueva", data=RESERVA).status_code == 302
     assert supabase.peticiones == []
+
+
+def test_hueco_ocupado_por_otra_cita(client, supabase, con_paciente):
+    supabase.responde("POST", CITAS, SOLAPE, estado=409)
+    supabase.responde("GET", CITAS, [])
+    respuesta = client.enviar("/citas/nueva", RESERVA)
+    assert respuesta.status_code == 409
+    assert "Ese hueco ya está ocupado" in respuesta.text
+
+
+def test_doble_envio_de_la_reserva_no_da_error(client, supabase, con_paciente):
+    supabase.responde("POST", CITAS, SOLAPE, estado=409)
+    supabase.responde("GET", CITAS, [{"id": 7}])
+    respuesta = client.enviar("/citas/nueva", RESERVA)
+    assert respuesta.location == "/citas?desde=2027-07-15"
+    parametros = supabase.peticiones[-1].url.params
+    assert parametros["paciente_id"] == f"eq.{ID}"
+    assert parametros["servicio_id"] == "eq.3"
+    assert parametros["inicio"] == "eq.2027-07-15T08:00:00+00:00"
+    assert parametros["estado"] == "eq.reservada"

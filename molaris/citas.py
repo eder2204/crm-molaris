@@ -9,7 +9,7 @@ from postgrest.exceptions import APIError
 
 from . import horas
 from .auth import exigir_sesion
-from .errores import traducir
+from .errores import SOLAPE, traducir
 from .pacientes import buscar
 from .supa import db
 
@@ -48,6 +48,10 @@ def agenda():
 
 def _agenda_del(inicio) -> str:
     return url_for("citas.agenda", desde=horas.en_madrid(inicio).date().isoformat())
+
+
+def _ya_reservada(cita: dict) -> bool:
+    return bool(db().table("citas").select("id").match(cita).limit(1).execute().data)
 
 
 @bp.route("/nueva", methods=["GET", "POST"])
@@ -99,6 +103,8 @@ def nueva():
         mensaje = traducir(error)
         if mensaje is None:
             raise
-        return formulario(mensaje, 409)
+        # Un doble envío choca con la cita que acaba de crear el primero: no es un error.
+        if error.code != SOLAPE or not _ya_reservada(cita):
+            return formulario(mensaje, 409)
     flash("Cita reservada.")
     return redirect(_agenda_del(inicio))

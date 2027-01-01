@@ -20,6 +20,7 @@ POR_CODIGO = {
     "42501": "No tienes permiso para esta operación.",
 }
 DUPLICADO = "23505"
+SOLAPE = "23P01"
 TOKEN_RECHAZADO = {"PGRST301", "PGRST302", "PGRST303"}
 
 
