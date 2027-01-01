@@ -121,6 +121,14 @@ def test_logout_sin_red_cierra_la_sesion_local(client, supabase):
     assert sesion_de(client) is None
 
 
+def test_logout_con_token_caducado_tambien_revoca_la_sesion(client, supabase):
+    supabase.responde("POST", TOKEN, sesion_supabase("token-nuevo"))
+    supabase.responde("POST", "/auth/v1/logout", estado=204)
+    assert client.entrar(caduca_en=-10).enviar("/logout").location == "/login"
+    assert supabase.peticiones[-1].headers["Authorization"] == "Bearer token-nuevo"
+    assert sesion_de(client) is None
+
+
 def test_paginas_con_sesion_no_se_guardan_en_cache(client):
     client.entrar()
     assert client.get("/login").headers["Cache-Control"] == "no-store"

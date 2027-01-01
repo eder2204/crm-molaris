@@ -39,12 +39,16 @@ def guardar_sesion(sesion: Session) -> None:
     }
 
 
+def _por_caducar(datos: dict) -> bool:
+    return datos["caduca"] - time.time() <= MARGEN_RENOVACION
+
+
 def exigir_sesion():
     """Para `before_request` de los blueprints privados."""
     if not hay_sesion():
         return redirect(url_for("auth.login"))
     datos = session[CLAVE_SESION]
-    if datos["caduca"] - time.time() > MARGEN_RENOVACION:
+    if not _por_caducar(datos):
         return None
 
     try:
@@ -103,10 +107,14 @@ def _login_fallido(mensaje: str, correo: str, estado: int):
 @bp.post("/logout")
 def logout():
     if hay_sesion():
-        token = session[CLAVE_SESION]["acceso"]
+        datos = session[CLAVE_SESION]
         session.clear()
         try:
-            crear_cliente().auth.admin.sign_out(token, "local")
+            auth = crear_cliente().auth
+            token = datos["acceso"]
+            if _por_caducar(datos):  # Supabase no revoca la sesión con un token caducado
+                token = auth.refresh_session(datos["refresco"]).session.access_token
+            auth.admin.sign_out(token, "local")
         except AuthError as error:
             # En este navegador la sesión ya está cerrada.
             current_app.logger.warning("Logout no confirmado: %s", type(error).__name__)
