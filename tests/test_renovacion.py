@@ -13,7 +13,7 @@ def acceso_de(client):
 
 
 def preparar_listado(supabase):
-    """Respuestas de Supabase para abrir el listado de pacientes."""
+    supabase.responde("GET", "/rest/v1/pacientes", [])
 
 
 @pytest.mark.parametrize("caduca_en", [-10, 30])

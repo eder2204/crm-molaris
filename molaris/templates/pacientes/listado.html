@@ -2,4 +2,40 @@
 {% block titulo %}Pacientes{% endblock %}
 {% block contenido %}
 <h1>Pacientes</h1>
+<form method="get" action="{{ url_for('pacientes.listado') }}" role="search">
+  <div class="grid">
+    <label>Nombre o teléfono
+      <input type="search" name="q" value="{{ q }}" maxlength="100">
+    </label>
+    <label>Estado
+      <select name="estado">
+        <option value="">Todos</option>
+        {% for opcion in estados %}
+        <option value="{{ opcion }}"{% if opcion == estado %} selected{% endif %}>{{ opcion|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <button type="submit">Buscar</button>
+</form>
+{% if pacientes %}
+<div class="overflow-auto">
+<table>
+  <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th></tr></thead>
+  <tbody>
+    {% for p in pacientes %}
+    <tr><td>{{ p.nombre }}</td><td>{{ p.telefono }}</td><td>{{ p.email or "—" }}</td><td>{{ p.estado|capitalize }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>No hay pacientes que mostrar.</p>
+{% endif %}
+<nav aria-label="Páginas">
+  <ul>
+    {% if pagina > 1 %}<li><a href="{{ url_for('pacientes.listado', q=q, estado=estado, pagina=pagina - 1) }}">Anterior</a></li>{% endif %}
+    {% if hay_mas %}<li><a href="{{ url_for('pacientes.listado', q=q, estado=estado, pagina=pagina + 1) }}">Siguiente</a></li>{% endif %}
+  </ul>
+</nav>
 {% endblock %}

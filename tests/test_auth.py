@@ -6,6 +6,7 @@ from tests.conftest import sesion_supabase
 
 DATOS = {"correo": "recepcion@molaris.test", "contrasena": "clave-de-prueba"}
 TOKEN = "/auth/v1/token"
+PACIENTES = "/rest/v1/pacientes"
 
 
 def sesion_de(client):
@@ -36,19 +37,21 @@ def test_formulario_de_login_funciona_con_su_propio_token(client, supabase):
     supabase.responde("POST", TOKEN, sesion_supabase())
     assert client.post("/login", data={**DATOS, "csrf_token": token}).location == "/pacientes"
     # Segundo envío del mismo formulario
+    supabase.responde("GET", PACIENTES, [])
     segundo = client.post("/login", data={**DATOS, "csrf_token": token}, follow_redirects=True)
     assert segundo.request.path == "/pacientes"
     assert 'role="status"' not in segundo.text and 'role="alert"' not in segundo.text
-    assert len(supabase.peticiones) == 1
+    assert [p.url.path for p in supabase.peticiones] == [TOKEN, PACIENTES]
 
 
 @pytest.mark.parametrize("csrf", ["", "no-valido"])
 def test_segundo_login_con_csrf_no_valido_tampoco_muestra_error(client, supabase, csrf):
+    supabase.responde("GET", PACIENTES, [])
     client.entrar()
     respuesta = client.post("/login", data={**DATOS, "csrf_token": csrf}, follow_redirects=True)
     assert respuesta.request.path == "/pacientes"
     assert 'role="status"' not in respuesta.text
-    assert supabase.peticiones == []
+    assert [p.url.path for p in supabase.peticiones] == [PACIENTES]
 
 
 def test_login_con_sesion_redirige(client):
@@ -98,14 +101,15 @@ def test_login_sin_csrf(client, supabase):
 
 
 def test_logout_y_doble_envio(client, supabase):
+    supabase.responde("GET", PACIENTES, [])
     supabase.responde("POST", "/auth/v1/logout", estado=204)
     client.entrar()
     token = client.get("/login", follow_redirects=True).text
     token = token.split('name="csrf_token" value="')[1].split('"')[0]
     assert client.post("/logout", data={"csrf_token": token}).location == "/login"
     assert sesion_de(client) is None
-    assert supabase.peticiones[0].headers["Authorization"] == "Bearer token-a"
-    assert supabase.peticiones[0].url.params["scope"] == "local"
+    assert supabase.peticiones[-1].headers["Authorization"] == "Bearer token-a"
+    assert supabase.peticiones[-1].url.params["scope"] == "local"
     segundo = client.post("/logout", data={"csrf_token": token}, follow_redirects=True)
     assert segundo.request.path == "/login"
     assert 'role="status"' not in segundo.text
