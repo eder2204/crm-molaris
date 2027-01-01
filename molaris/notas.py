@@ -15,6 +15,8 @@ bp.before_request(exigir_sesion)
 MAXIMO = 2000
 # El reloj de la web y el de la base de datos pueden diferir unos segundos.
 MARGEN = timedelta(seconds=10)
+# Pasado este tiempo, una nota idéntica se considera nueva y no un doble envío.
+VENTANA = timedelta(minutes=5)
 
 
 def _firmador() -> URLSafeSerializer:
@@ -38,12 +40,13 @@ def _ya_guardada(paciente_id: str, texto: str, desde: datetime) -> bool:
 
     Se compara aquí y no en la consulta, para que el texto de la nota no viaje en la URL.
     """
+    desde = max(desde - MARGEN, horas.ahora() - VENTANA)
     recientes = (
         db()
         .table("notas")
         .select("texto")
         .eq("paciente_id", paciente_id)
-        .gte("creado_en", (desde - MARGEN).isoformat())
+        .gte("creado_en", desde.isoformat())
         .execute()
         .data
     )

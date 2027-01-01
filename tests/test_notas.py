@@ -76,3 +76,15 @@ def test_nota_sin_csrf_o_sin_sesion(app, client, supabase):
     assert client.post(RUTA, data={"texto": "x"}).location == "/pacientes"
     assert app.test_client().enviar(RUTA, {"texto": "x"}).location == "/login"
     assert supabase.peticiones == []
+
+
+def test_con_la_ficha_abierta_horas_solo_mira_los_ultimos_5_minutos(
+    client, supabase, marca, monkeypatch
+):
+    despues = AHORA + timedelta(hours=3)
+    monkeypatch.setattr(horas, "ahora", lambda: despues)
+    supabase.responde("GET", NOTAS, [])
+    supabase.responde("POST", NOTAS, [{}], estado=201)
+    client.enviar(RUTA, {"texto": "Revisión", "marca": marca})
+    desde = supabase.peticiones[0].url.params["creado_en"].removeprefix("gte.")
+    assert datetime.fromisoformat(desde) == despues - timedelta(minutes=5)

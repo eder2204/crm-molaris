@@ -65,6 +65,7 @@ Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 - El token CSRF no cambia al entrar, para que un doble envío del login no dé error.
 - La cookie solo lleva `Secure` en Vercel. En otro alojamiento con HTTPS habría que activarlo.
 - Sin JavaScript, dos envíos simultáneos podrían duplicar una nota, aunque nunca dan error.
+- Si dos personas guardan la misma nota en el mismo paciente en menos de 5 minutos, puede quedar solo una.
 - La baja avisa de las citas pendientes, pero no las cancela.
 - Las dependencias indirectas no tienen la versión fijada.
 
