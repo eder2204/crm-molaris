@@ -70,3 +70,78 @@ def test_paginacion(client, supabase):
 def test_el_nombre_se_escapa_en_html(client, supabase):
     supabase.responde("GET", TABLA, [{**LUCIA, "nombre": "<script>x</script>"}])
     assert "<script>x" not in client.get("/pacientes").text
+
+
+FORMULARIO = {
+    "nombre": "  Lucía   Peña ",
+    "telefono": "600 11-12 22",
+    "email": "",
+    "estado": "activo",
+}
+REPETIDO = {"code": "23505", "message": "duplicate key value violates unique constraint"}
+
+
+def test_ficha(client, supabase):
+    supabase.responde("GET", TABLA, [LUCIA])
+    respuesta = client.get(f"/pacientes/{ID}")
+    assert "Lucía Peña" in respuesta.text and "Sin correo" in respuesta.text
+    assert supabase.peticiones[0].url.params["id"] == f"eq.{ID}"
+
+
+@pytest.mark.parametrize("accion", ["", "/editar"])
+def test_paciente_inexistente(client, supabase, accion):
+    supabase.responde("GET", TABLA, [])
+    assert client.get(f"/pacientes/{ID}{accion}").status_code == 404
+
+
+def test_editar_muestra_los_datos_sin_modificar(client, supabase):
+    supabase.responde("GET", TABLA, [LUCIA])
+    assert 'value="600111222"' in client.get(f"/pacientes/{ID}/editar").text
+    assert [p.method for p in supabase.peticiones] == ["GET"]
+
+
+def test_editar_normaliza_y_repetir_no_da_error(client, supabase):
+    for _ in range(2):
+        supabase.responde("PATCH", TABLA, [LUCIA])
+        respuesta = client.enviar(f"/pacientes/{ID}/editar", FORMULARIO)
+        assert respuesta.location == f"/pacientes/{ID}"
+    assert supabase.peticiones[0].url.params["id"] == f"eq.{ID}"
+    assert supabase.cuerpo() == {
+        "nombre": "Lucía Peña",
+        "telefono": "600111222",
+        "email": None,
+        "estado": "activo",
+    }
+    # Dos envíos seguidos muestran un solo aviso
+    supabase.responde("GET", TABLA, [LUCIA])
+    assert client.get(f"/pacientes/{ID}").text.count("Cambios guardados") == 1
+
+
+def test_editar_con_telefono_repetido(client, supabase):
+    supabase.responde("PATCH", TABLA, REPETIDO, estado=409)
+    respuesta = client.enviar(f"/pacientes/{ID}/editar", FORMULARIO)
+    assert respuesta.status_code == 409
+    assert "Ya existe un paciente con ese teléfono" in respuesta.text
+    assert 'value="Lucía Peña"' in respuesta.text
+
+
+def test_editar_inexistente(client, supabase):
+    supabase.responde("PATCH", TABLA, [])
+    assert client.enviar(f"/pacientes/{ID}/editar", FORMULARIO).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("campo", "valor", "mensaje"),
+    [
+        ("nombre", " ", "Escribe el nombre"),
+        ("telefono", "123", "Escribe un teléfono válido"),
+        ("telefono", "٦٠٠١١١٢٢٢", "Escribe un teléfono válido"),
+        ("email", "sin-arroba", "no es válido"),
+        ("estado", "otro", "Elige un estado"),
+    ],
+)
+def test_formulario_no_valido_no_llama_a_supabase(client, supabase, campo, valor, mensaje):
+    respuesta = client.enviar(f"/pacientes/{ID}/editar", {**FORMULARIO, campo: valor})
+    assert respuesta.status_code == 400
+    assert mensaje in respuesta.text
+    assert supabase.peticiones == []

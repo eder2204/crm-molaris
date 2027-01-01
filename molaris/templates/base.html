@@ -26,7 +26,7 @@
     </nav>
   </header>
   <main class="container">
-    {% for mensaje in get_flashed_messages() %}
+    {% for mensaje in get_flashed_messages()|unique %}
     <article role="status">{{ mensaje }}</article>
     {% endfor %}
     {% block contenido %}{% endblock %}
