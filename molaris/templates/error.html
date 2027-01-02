@@ -4,6 +4,6 @@
 <div class="tarjeta estrecha">
   <h1>Algo no ha ido bien</h1>
   <p>{{ mensaje }}</p>
-  <p><a href="/">Volver al inicio</a></p>
+  <p><a href="{{ url_for('pacientes.listado') if session.supabase else url_for('publica.inicio') }}">Volver al inicio</a></p>
 </div>
 {% endblock %}

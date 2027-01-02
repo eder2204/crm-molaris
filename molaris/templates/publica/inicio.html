@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block titulo %}Clínica dental{% endblock %}
+{% block cabeza %}
+  <meta name="description" content="Clínica Dental Molaris: tratamientos, precios, horario y contacto. Clínica ficticia creada para una práctica.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='inicio.css') }}">
+{% endblock %}
+{% block cuerpo %}
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="contenedor barra-interior">
+    <a class="barra-logo" href="{{ url_for('publica.inicio') }}">{% include "_logo.html" %}</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#tratamientos">Tratamientos</a>
+      <a href="#clinica">Clínica</a>
+      <a href="#equipo">Equipo</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="boton boton-barra" href="#contacto">Pedir cita</a>
+  </div>
+</header>
+
+<main class="publica" id="contenido">
+  <section class="portada contenedor">
+    <div class="portada-texto">
+      <h1>Una sonrisa sana comienza aquí</h1>
+      <p class="entradilla">Cuidamos de tu boca con calma y te explicamos cada paso antes de empezar.</p>
+      <div class="botones">
+        <a class="boton" href="#contacto">Pedir cita</a>
+        <a class="boton boton-claro" href="#tratamientos">Ver tratamientos</a>
+      </div>
+    </div>
+    <div class="portada-foto">
+      <img src="{{ url_for('static', filename='img/portada.webp') }}" width="548" height="474" fetchpriority="high"
+           alt="Una paciente sonríe recostada en el sillón de la consulta.">
+    </div>
+  </section>
+
+  <section class="tratamientos" id="tratamientos" aria-labelledby="titulo-tratamientos">
+    <div class="contenedor">
+      <div class="presentacion">
+        <h2 id="titulo-tratamientos">Tratamientos</h2>
+        <p>Cuánto dura y cuánto cuesta cada uno, antes de venir.</p>
+      </div>
+      <ul class="fichas">
+        {% for t in tratamientos %}
+        <li class="ficha">
+          <img src="{{ url_for('static', filename='img/' ~ t.foto) }}" width="{{ t.ancho }}" height="{{ t.alto }}" loading="lazy" decoding="async" alt="{{ t.alt }}">
+          <div class="ficha-texto">
+            <h3>{{ t.nombre }}</h3>
+            <p class="ficha-datos"><span>{{ t.minutos }} min</span> <strong>{{ t.precio }}</strong></p>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="clinica" id="clinica" aria-labelledby="titulo-clinica">
+    <img src="{{ url_for('static', filename='img/clinica.webp') }}" width="1200" height="675" loading="lazy" decoding="async"
+         alt="Consulta luminosa con un sillón dental claro, grandes ventanales con vistas a un bosque y una planta.">
+    <div class="contenedor">
+      <div class="clinica-texto">
+        <h2 id="titulo-clinica">Nuestra clínica</h2>
+        <p>Luz natural, espacios despejados y un ambiente tranquilo para que te sientas a gusto desde que entras.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="equipo contenedor" id="equipo" aria-labelledby="titulo-equipo">
+    <img src="{{ url_for('static', filename='img/equipo.webp') }}" width="551" height="474" loading="lazy" decoding="async"
+         alt="Cuatro personas del equipo, con uniforme verde oscuro, sonríen en la clínica.">
+    <div>
+      <h2 id="titulo-equipo">Un equipo que te escucha</h2>
+      <p>Primero queremos saber qué necesitas. Después te contamos qué opciones hay, en qué consiste cada una y cuánto cuesta.</p>
+      <p>Pregunta todo lo que quieras: las dudas se resuelven antes de empezar, no durante.</p>
+    </div>
+  </section>
+
+  <section class="contacto" id="contacto" aria-labelledby="titulo-contacto">
+    <div class="contenedor contacto-interior">
+      <div>
+        <h2 id="titulo-contacto">Pide tu cita</h2>
+        <p>Escríbenos y dinos qué tratamiento te interesa y qué días te vienen bien.</p>
+        <a class="correo" href="mailto:citas@molaris.example">citas@molaris.example</a>
+      </div>
+      <div class="horario">
+        <h3>Horario</h3>
+        <p>De lunes a viernes</p>
+        <p class="horas">9:00 a 14:00</p>
+        <p class="horas">16:00 a 20:00</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor pie-interior">
+    <p>Clínica ficticia creada para una práctica. Imágenes generadas con IA.</p>
+    <a href="{{ url_for('auth.login') }}">Acceso del personal</a>
+  </div>
+</footer>
+{% endblock %}
