@@ -8,7 +8,7 @@ from pathlib import Path
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
-from . import auth, citas, notas, pacientes, publica
+from . import auth, citas, notas, pacientes, publica, salud
 from .config import leer_config
 from .errores import registrar_errores
 from .horas import fecha, hora
@@ -43,6 +43,7 @@ def create_app(entorno: Mapping[str, str] | None = None) -> Flask:
     registrar_errores(app)
     app.add_template_filter(fecha)
     app.add_template_filter(hora)
+    app.register_blueprint(salud.bp)
     app.register_blueprint(publica.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(pacientes.bp)
