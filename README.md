@@ -25,7 +25,13 @@ Copia `.env.example` como `.env` y rellena los valores. `.env` no se sube a Git.
 .venv\Scripts\flask.exe run
 ```
 
-Abre <http://127.0.0.1:5000> y entra con un usuario creado en el panel de Supabase, porque el registro está desactivado.
+Abre <http://127.0.0.1:5000> para ver la página pública de la clínica. El personal entra en `/login` con un usuario creado en el panel de Supabase, porque el registro está desactivado.
+
+### Página pública
+
+- Está en `/`, no necesita sesión y no llama a Supabase.
+- Los tratamientos, con su duración y su precio, están en `molaris/publica.py`. Si cambian en la tabla `servicios`, hay que actualizarlos también ahí.
+- La clínica es ficticia y las imágenes están generadas con IA.
 
 ### Notas y citas
 
