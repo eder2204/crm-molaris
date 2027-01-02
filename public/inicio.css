@@ -160,7 +160,7 @@ h1 { margin: .9rem 0 .8rem; font-size: clamp(2.5rem, 11vw, 3.6rem); line-height:
   .antetitulo::before { width: calc(31 * var(--u)); }
   .antetitulo::after { width: calc(52 * var(--u)); }
 
-  .portada { display: block; height: calc(403 * var(--u)); }
+  .portada { display: block; min-height: calc(403 * var(--u)); }
   .portada-planta { display: block; position: absolute; left: 0; bottom: 0; width: calc(215 * var(--u)); height: auto; mask-image: linear-gradient(90deg, #000 70%, transparent), linear-gradient(#0000, #000 22%); mask-composite: intersect; }
   .portada-foto { position: absolute; right: 0; top: calc(-16 * var(--u)); width: calc(1085 * var(--u)); max-width: none; height: auto; mask-image: linear-gradient(90deg, transparent 2%, #000 40%); animation: aparecer 1s ease-out; }
   .barra { position: absolute; inset: 0 0 auto calc(75 * var(--u)); height: calc(68 * var(--u)); border-radius: 0 0 0 calc(18 * var(--u)); background: linear-gradient(90deg, #FDFAF6 52%, rgb(253 250 246 / .62) 70%, rgb(253 250 246 / .25)); }
@@ -172,7 +172,7 @@ h1 { margin: .9rem 0 .8rem; font-size: clamp(2.5rem, 11vw, 3.6rem); line-height:
   .enlaces a { padding: calc(10 * var(--u)) 0; border-bottom: 2px solid transparent; transition: border-color .25s, color .25s; }
   .enlaces a[aria-current], .enlaces a:hover { border-color: var(--verde); color: var(--verde); }
   .boton-barra { display: inline-flex; position: absolute; right: calc(181 * var(--u)); top: calc(12 * var(--u)); padding: 0 calc(19 * var(--u)); }
-  .portada .portada-texto { position: relative; padding-block: calc(99 * var(--u)) 0; animation: subir .8s ease-out; }
+  .portada .portada-texto { position: relative; padding-block: calc(99 * var(--u)) calc(18 * var(--u)); animation: subir .8s ease-out; }
   .etiqueta { padding: calc(3 * var(--u)) calc(13 * var(--u)); font-size: max(10px, 12 * var(--u)); }
   h1 { max-width: calc(520 * var(--u)); margin: calc(6 * var(--u)) 0 calc(14 * var(--u)); font-size: calc(60 * var(--u)); line-height: 1.02; }
   .entradilla { max-width: calc(400 * var(--u)); font-size: max(14px, 18 * var(--u)); line-height: 1.3; }
