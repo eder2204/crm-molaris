@@ -52,6 +52,15 @@ Abre <http://127.0.0.1:5000> para ver la página pública de la clínica. El per
 
 Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 
+### Comprobaciones en GitHub
+
+`.github/workflows/ci.yml` ejecuta cuatro trabajos en cada pull request y en cada push a `main`:
+
+- `lint`: revisa el código y su formato con ruff.
+- `pruebas`: ejecuta pytest y falla si la cobertura de `molaris` baja del 70 %.
+- `dependencias`: busca vulnerabilidades conocidas en `requirements.txt` con pip-audit.
+- `secretos`: busca claves y contraseñas en todo el historial de Git con gitleaks.
+
 ## Despliegue en Vercel
 
 1. Importa el repositorio en Vercel. Detecta Flask por `requirements.txt` y la variable `app` de `app.py`. La versión de Python sale de `.python-version`.
