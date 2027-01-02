@@ -52,3 +52,27 @@ def test_sin_red(client, supabase):
     respuesta = client.get("/consulta")
     assert respuesta.status_code == 503
     assert "No se ha podido conectar" in respuesta.text
+
+
+def test_operacion_rechazada_explica_el_motivo(client, supabase):
+    error = {"code": "42501", "message": "violates row-level security policy", "details": "detalle"}
+    supabase.responde("GET", "/rest/v1/pacientes", error, estado=403)
+    respuesta = client.get("/consulta")
+    assert respuesta.status_code == 400
+    assert "No tienes permiso" in respuesta.text
+    assert "row-level security" not in respuesta.text
+    assert "detalle" not in respuesta.text
+
+
+def test_error_interno_muestra_una_pagina_sin_detalles(app, client):
+    # Con TESTING activo, Flask relanza la excepción en lugar de mostrar la página de error.
+    app.config["PROPAGATE_EXCEPTIONS"] = False
+
+    @app.get("/fallo")
+    def fallo():
+        raise RuntimeError("dato 600111222")
+
+    respuesta = client.get("/fallo")
+    assert respuesta.status_code == 500
+    assert "Ha ocurrido un error inesperado" in respuesta.text
+    assert "600111222" not in respuesta.text
