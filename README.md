@@ -30,7 +30,9 @@ Abre <http://127.0.0.1:5000> para ver la página pública de la clínica. El per
 ### Página pública
 
 - Está en `/`, no necesita sesión y no llama a Supabase.
-- Los tratamientos, con su duración y su precio, están en `molaris/publica.py`. Si cambian en la tabla `servicios`, hay que actualizarlos también ahí.
+- Los tratamientos, con su duración y su precio, están en `molaris/publica.py`. Si cambian en la tabla `servicios`, hay que actualizarlos también ahí y en la respuesta de precios de `public/asistente.js`.
+- No carga nada de otros servidores: las fuentes están en `public/fuentes/`.
+- El asistente da respuestas fijas. Para conectarlo con la IA se cambia la función `responder()` de `public/asistente.js`.
 - La clínica es ficticia y las imágenes están generadas con IA.
 
 ### Notas y citas
@@ -73,7 +75,7 @@ Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 - Sin JavaScript, dos envíos simultáneos podrían duplicar una nota, aunque nunca dan error.
 - Si dos personas guardan la misma nota en el mismo paciente en menos de 5 minutos, puede quedar solo una.
 - La baja avisa de las citas pendientes, pero no las cancela.
-- Pico.css y las fuentes se cargan desde jsDelivr, que recibe la IP de cada visitante.
+- El panel carga Pico.css y sus fuentes desde jsDelivr, que recibe la IP del personal. La página pública no lo usa.
 - Las dependencias indirectas no tienen la versión fijada.
 
 La búsqueda distingue tildes: «Garcia» no encuentra «García».
