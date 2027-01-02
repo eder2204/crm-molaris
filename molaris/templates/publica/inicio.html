@@ -1,103 +1,150 @@
-{% extends "base.html" %}
-{% block titulo %}Clínica dental{% endblock %}
-{% block cabeza %}
+{% from "publica/_iconos.html" import icono, muela %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174C43">
+  <title>Molaris · Clínica dental</title>
   <meta name="description" content="Clínica Dental Molaris: tratamientos, precios, horario y contacto. Clínica ficticia creada para una práctica.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fuentes/playfair-display.woff2') }}" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='inicio.css') }}">
-{% endblock %}
-{% block cuerpo %}
+  <script src="{{ url_for('static', filename='asistente.js') }}" defer></script>
+</head>
+<body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-<header class="barra">
-  <div class="contenedor barra-interior">
-    <a class="barra-logo" href="{{ url_for('publica.inicio') }}">{% include "_logo.html" %}</a>
-    <nav class="menu" aria-label="Principal">
-      <a href="#tratamientos">Tratamientos</a>
-      <a href="#clinica">Clínica</a>
-      <a href="#equipo">Equipo</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
-    <a class="boton boton-barra" href="#contacto">Pedir cita</a>
+<div class="portada" id="inicio">
+  <img class="portada-planta" src="{{ url_for('static', filename='img/inicio-planta.webp') }}" width="430" height="664" alt="">
+  <img class="portada-foto" src="{{ url_for('static', filename='img/inicio-portada.webp') }}" width="1672" height="941" fetchpriority="high"
+       alt="Una paciente sonríe recostada en el sillón mientras la atienden.">
+
+  <header class="barra">
+    <div class="ancho barra-interior">
+      <a class="marca" href="{{ url_for('publica.inicio') }}" aria-label="Molaris, inicio">{{ muela() }}<span>MOLARIS</span></a>
+      <details class="menu">
+        <summary aria-label="Menú">{{ icono("menu") }}</summary>
+        <nav aria-label="Principal">
+          <a href="#inicio" aria-current="page">Inicio</a>
+          <a href="#tratamientos">Tratamientos</a>
+          <a href="#nosotros">Nosotros</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </details>
+      <nav class="enlaces" aria-label="Principal">
+        <a href="#inicio" aria-current="page">Inicio</a>
+        <a href="#tratamientos">Tratamientos</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+    <a class="boton boton-barra" href="#contacto">{{ icono("calendario") }}Solicitar cita{{ icono("flecha") }}</a>
+  </header>
+
+  <div class="ancho portada-texto">
+    <p class="etiqueta">Tu sonrisa, nuestra prioridad</p>
+    <h1>Una sonrisa sana comienza aquí.</h1>
+    <p class="entradilla">Cuidamos de tu salud dental con tecnología, experiencia y atención personalizada.</p>
+    <div class="botones">
+      <a class="boton" href="#contacto">{{ icono("calendario") }}Solicitar cita{{ icono("flecha") }}</a>
+      <a class="boton boton-claro" href="#tratamientos">Conocer tratamientos</a>
+    </div>
   </div>
-</header>
+</div>
 
-<main class="publica" id="contenido">
-  <section class="portada contenedor">
-    <div class="portada-texto">
-      <h1>Una sonrisa sana comienza aquí</h1>
-      <p class="entradilla">Cuidamos de tu boca con calma y te explicamos cada paso antes de empezar.</p>
-      <div class="botones">
-        <a class="boton" href="#contacto">Pedir cita</a>
-        <a class="boton boton-claro" href="#tratamientos">Ver tratamientos</a>
+<main id="contenido">
+  <section class="ancho tratamientos" id="tratamientos" aria-labelledby="titulo-tratamientos">
+    <p class="antetitulo">Nuestros tratamientos</p>
+    <h2 id="titulo-tratamientos">Especialidades para cada sonrisa</h2>
+    <ul class="tarjetas">
+      {% for t in tratamientos %}
+      <li>
+        <a class="tarjeta tarjeta-{{ t.id }}" href="#{{ t.id }}">
+          <img src="{{ url_for('static', filename='img/' ~ t.foto) }}" width="532" height="295" loading="lazy" decoding="async" alt="{{ t.alt }}">
+          <span class="tarjeta-pie">{{ icono(t.id, "tarjeta-icono") }}<span>{{ t.corto }}</span>{{ icono("flecha", "tarjeta-flecha") }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="nosotros" id="nosotros" aria-labelledby="titulo-nosotros">
+    <div class="ancho nosotros-interior">
+      <div class="nosotros-texto">
+        <p class="antetitulo">Sobre Molaris</p>
+        <h2 id="titulo-nosotros">Cuidamos de ti, <br>no solo de tu sonrisa.</h2>
+        <p>En Molaris combinamos experiencia, innovación y un trato cercano para ofrecerte la mejor atención dental en un entorno moderno y seguro.</p>
+        <a class="boton" href="#contacto">Conoce nuestra clínica{{ icono("flecha") }}</a>
       </div>
-    </div>
-    <div class="portada-foto">
-      <img src="{{ url_for('static', filename='img/portada.webp') }}" width="548" height="474" fetchpriority="high"
-           alt="Una paciente sonríe recostada en el sillón de la consulta.">
+      <img src="{{ url_for('static', filename='img/inicio-equipo.webp') }}" width="1314" height="436" loading="lazy" decoding="async"
+           alt="Cuatro profesionales de la clínica sonríen en la recepción de Molaris.">
     </div>
   </section>
 
-  <section class="tratamientos" id="tratamientos" aria-labelledby="titulo-tratamientos">
-    <div class="contenedor">
-      <div class="presentacion">
-        <h2 id="titulo-tratamientos">Tratamientos</h2>
-        <p>Cuánto dura y cuánto cuesta cada uno, antes de venir.</p>
-      </div>
-      <ul class="fichas">
-        {% for t in tratamientos %}
-        <li class="ficha">
-          <img src="{{ url_for('static', filename='img/' ~ t.foto) }}" width="{{ t.ancho }}" height="{{ t.alto }}" loading="lazy" decoding="async" alt="{{ t.alt }}">
-          <div class="ficha-texto">
-            <h3>{{ t.nombre }}</h3>
-            <p class="ficha-datos"><span>{{ t.minutos }} min</span> <strong>{{ t.precio }}</strong></p>
-          </div>
-        </li>
-        {% endfor %}
-      </ul>
-    </div>
-  </section>
+  <ul class="ancho ventajas" aria-label="Ventajas">
+    <li>{{ icono("diamante") }}Tecnología avanzada</li>
+    <li>{{ icono("escudo") }}Máxima seguridad</li>
+    <li>{{ icono("reloj") }}Atención personalizada</li>
+    <li>{{ icono("corazon") }}Tu salud, nuestra prioridad</li>
+  </ul>
 
-  <section class="clinica" id="clinica" aria-labelledby="titulo-clinica">
-    <img src="{{ url_for('static', filename='img/clinica.webp') }}" width="1200" height="675" loading="lazy" decoding="async"
-         alt="Consulta luminosa con un sillón dental claro, grandes ventanales con vistas a un bosque y una planta.">
-    <div class="contenedor">
-      <div class="clinica-texto">
-        <h2 id="titulo-clinica">Nuestra clínica</h2>
-        <p>Luz natural, espacios despejados y un ambiente tranquilo para que te sientas a gusto desde que entras.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="equipo contenedor" id="equipo" aria-labelledby="titulo-equipo">
-    <img src="{{ url_for('static', filename='img/equipo.webp') }}" width="551" height="474" loading="lazy" decoding="async"
-         alt="Cuatro personas del equipo, con uniforme verde oscuro, sonríen en la clínica.">
-    <div>
-      <h2 id="titulo-equipo">Un equipo que te escucha</h2>
-      <p>Primero queremos saber qué necesitas. Después te contamos qué opciones hay, en qué consiste cada una y cuánto cuesta.</p>
-      <p>Pregunta todo lo que quieras: las dudas se resuelven antes de empezar, no durante.</p>
-    </div>
+  <section class="ancho precios" aria-labelledby="titulo-precios">
+    <p class="antetitulo">Duración y precios</p>
+    <h2 id="titulo-precios">Todo claro antes de venir</h2>
+    <ul>
+      {% for t in tratamientos %}
+      <li id="{{ t.id }}">
+        <h3>{{ t.nombre }}</h3>
+        <p>{{ t.texto }}</p>
+        <p class="precio"><span>{{ t.minutos }} min</span><strong>{{ t.precio }}</strong></p>
+      </li>
+      {% endfor %}
+    </ul>
   </section>
 
   <section class="contacto" id="contacto" aria-labelledby="titulo-contacto">
-    <div class="contenedor contacto-interior">
+    <div class="ancho contacto-interior">
       <div>
+        <p class="antetitulo">Contacto</p>
         <h2 id="titulo-contacto">Pide tu cita</h2>
-        <p>Escríbenos y dinos qué tratamiento te interesa y qué días te vienen bien.</p>
-        <a class="correo" href="mailto:citas@molaris.example">citas@molaris.example</a>
+        <p>La primera visita es siempre una revisión gratuita. Si necesitas cambiarla o cancelarla, avísanos con 24 horas de antelación.</p>
+        <a class="boton boton-crema" href="mailto:citas@molaris.example">citas@molaris.example</a>
       </div>
-      <div class="horario">
-        <h3>Horario</h3>
-        <p>De lunes a viernes</p>
-        <p class="horas">9:00 a 14:00</p>
-        <p class="horas">16:00 a 20:00</p>
-      </div>
+      <dl>
+        <div><dt>Lunes a viernes</dt><dd>de 9:00 a 14:00<br>de 16:00 a 20:00</dd></div>
+        <div><dt>Sábados, domingos y festivos</dt><dd>Cerrado</dd></div>
+      </dl>
     </div>
   </section>
 </main>
 
 <footer class="pie">
-  <div class="contenedor pie-interior">
+  <div class="ancho">
     <p>Clínica ficticia creada para una práctica. Imágenes generadas con IA.</p>
     <a href="{{ url_for('auth.login') }}">Acceso del personal</a>
   </div>
 </footer>
-{% endblock %}
+
+<section class="asistente" id="asistente" aria-label="Asistente de Molaris" hidden>
+  <header>
+    {{ muela() }}
+    <div><strong>Molaris Assistant</strong><span>Respuestas automáticas</span></div>
+    <button type="button" id="asistente-cerrar" aria-label="Cerrar el asistente">{{ icono("menos") }}</button>
+  </header>
+  <div class="charla" id="asistente-charla" role="log" aria-live="polite">
+    <p class="mensaje"><span class="avatar">{{ icono("robot") }}</span><span class="globo">¡Hola! Bienvenido a Molaris. ¿Te gustaría reservar una cita o consultar alguno de nuestros tratamientos?</span></p>
+    <div class="rapidas">
+      <button type="button">¿Cuáles son los horarios?</button>
+      <button type="button">Quiero reservar una cita</button>
+      <button type="button">Más información</button>
+    </div>
+  </div>
+  <form id="asistente-formulario">
+    <input type="text" id="asistente-texto" aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje…" maxlength="300" autocomplete="off">
+    <button type="submit" aria-label="Enviar">{{ icono("enviar") }}</button>
+  </form>
+</section>
+<button class="asistente-boton" id="asistente-abrir" type="button" aria-label="Abrir el asistente" aria-controls="asistente" aria-expanded="false" hidden>{{ icono("robot") }}</button>
+</body>
+</html>

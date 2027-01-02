@@ -27,7 +27,7 @@ def test_la_raiz_es_publica_y_no_llama_a_supabase(visitante, supabase):
 def test_no_muestra_nada_del_panel(client):
     html = client.entrar().get("/").text
     assert "/logout" not in html and "/pacientes" not in html
-    assert "<form" not in html and "csrf_token" not in html
+    assert 'method="post"' not in html and "csrf_token" not in html
 
 
 def test_no_consume_los_avisos_del_panel(client):
@@ -40,9 +40,10 @@ def test_no_consume_los_avisos_del_panel(client):
 def test_los_enlaces_internos_existen(client):
     html = client.get("/").text
     destinos = set(re.findall(r'href="#([^"]+)"', html))
-    assert destinos == {"contenido", "tratamientos", "clinica", "equipo", "contacto"}
+    secciones = {"contenido", "inicio", "tratamientos", "nosotros", "contacto"}
+    assert destinos == secciones | {"revision", "limpieza", "empaste", "blanqueamiento"}
     assert destinos <= set(re.findall(r'id="([^"]+)"', html))
-    assert len(re.findall(r'href="#contacto">Pedir cita<', html)) == 2
+    assert len(re.findall(r'href="#contacto">.*Solicitar cita', html)) == 2
 
 
 @pytest.mark.parametrize(
@@ -66,8 +67,9 @@ def test_fotos_con_texto_alternativo_y_carga_diferida(client):
         ruta = re.search(r'src="([^"]+)"', foto)[1]
         assert (PUBLICO / ruta.lstrip("/")).is_file()
         assert client.get(ruta).mimetype == "image/webp"
-        assert len(re.search(r'alt="([^"]+)"', foto)[1]) > 20
-        assert ('loading="lazy"' in foto) == ("portada" not in ruta)
+        decorativa = "planta" in ruta
+        assert (len(re.search(r'alt="([^"]*)"', foto)[1]) > 20) != decorativa
+        assert ('loading="lazy"' in foto) == ("portada" not in ruta and not decorativa)
 
 
 def test_contacto_y_pie(client):
@@ -81,3 +83,18 @@ def test_contacto_y_pie(client):
 def test_el_logo_del_panel_lleva_a_pacientes(client, supabase):
     assert '<a href="/"><svg' in client.get("/no-existe").text
     assert '<a href="/pacientes"><svg' in client.entrar().get("/no-existe").text
+
+
+def test_asistente(client):
+    html = client.get("/").text
+    assert 'id="asistente"' in html and "Respuestas automáticas" in html
+    codigo = client.get("/asistente.js").text
+    assert "textContent" in codigo and ".innerHTML" not in codigo
+
+
+def test_la_pagina_publica_no_carga_nada_externo(client):
+    html = client.get("/").text
+    css = (PUBLICO / "inicio.css").read_text(encoding="utf-8")
+    assert "https://" not in html and "https://" not in css
+    for fuente in re.findall(r'url\("([^"]+)"\)', css):
+        assert client.get(fuente).status_code == 200
