@@ -1,0 +1,31 @@
+# Claves
+**/.env
+**/.env.*
+secrets/
+
+# Git, herramientas y entornos locales
+.git
+.gitignore
+.github
+.claude
+.codex
+.vercel
+.venv
+
+# Pruebas
+tests
+pytest.toml
+ruff.toml
+requirements-dev.txt
+
+# Cachés
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.coverage
+
+# No hacen falta en la imagen
+Dockerfile
+.dockerignore
+README.md

@@ -58,7 +58,7 @@ Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 
 - `lint`: revisa el código y su formato con ruff.
 - `pruebas`: ejecuta pytest y falla si la cobertura de `molaris` baja del 70 %.
-- `dependencias`: busca vulnerabilidades conocidas en `requirements.txt` con pip-audit.
+- `dependencias`: busca vulnerabilidades conocidas en `requirements-docker.txt`, que incluye `requirements.txt`, con pip-audit.
 - `secretos`: busca claves y contraseñas en todo el historial de Git con gitleaks.
 
 ## Despliegue en Vercel
@@ -66,6 +66,36 @@ Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 1. Importa el repositorio en Vercel. Detecta Flask por `requirements.txt` y la variable `app` de `app.py`. La versión de Python sale de `.python-version`.
 2. Añade las tres variables de entorno en la configuración del proyecto.
 3. Despliega.
+
+## Docker
+
+La imagen no contiene ninguna clave: las tres variables se pasan al ejecutarla. Usa gunicorn, con la versión fijada en `requirements-docker.txt`; Vercel sigue instalando solo `requirements.txt`.
+
+Construir:
+
+```powershell
+docker build -t molaris .
+```
+
+Ejecutar, con las variables de tu `.env`:
+
+```powershell
+docker run -d --name molaris --env-file .env -p 127.0.0.1:8000:8000 molaris
+```
+
+Abre <http://127.0.0.1:8000>. En el `.env`, escribe los valores sin comillas ni comentarios detrás, porque `--env-file` los tomaría como parte del valor.
+
+Comprobar y parar:
+
+```powershell
+docker ps                 # la columna STATUS debe pasar a «healthy»
+docker logs molaris       # si falta una variable, aquí se indica cuál
+docker rm -f molaris
+```
+
+- `GET /salud` devuelve `{"estado": "ok"}` y es lo que consulta el `HEALTHCHECK`. Solo indica que la web responde, no que Supabase funcione.
+- No pases las claves con `--build-arg` ni las escribas en el `Dockerfile`: quedarían guardadas en la imagen.
+- El contenedor sirve HTTP. Para publicarlo hace falta un proxy con HTTPS y activar `Secure` en la cookie (ver «Límites conocidos»).
 
 ## Seguridad
 
