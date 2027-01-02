@@ -2,7 +2,7 @@
 // Para conectarlo con la IA basta con cambiar la función responder().
 (() => {
   const RESPUESTAS = [
-    [/horario|hora|abr[eí]|cerr/i, "Abrimos de lunes a viernes, de 9:00 a 14:00 y de 16:00 a 20:00. Sábados, domingos y festivos cerramos."],
+    [/horario|\bhoras?\b|abr[eí]|cerr/i, "Abrimos de lunes a viernes, de 9:00 a 14:00 y de 16:00 a 20:00. Sábados, domingos y festivos cerramos."],
     [/cita|reserv/i, "La primera visita es siempre una revisión gratuita de 30 minutos. Escríbenos a citas@molaris.example y el personal te buscará un hueco."],
     [/informaci|precio|cuesta|tratamiento/i, "Revisión (30 min, gratuita), limpieza dental (45 min, 50 €), empaste (45 min, 60 €) y blanqueamiento (60 min, 200 €)."],
   ];

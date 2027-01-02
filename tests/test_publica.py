@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from molaris.publica import TRATAMIENTOS
+
 PUBLICO = Path(__file__).resolve().parent.parent / "public"
 
 
@@ -90,6 +92,12 @@ def test_asistente(client):
     assert 'id="asistente"' in html and "Respuestas automáticas" in html
     codigo = client.get("/asistente.js").text
     assert "textContent" in codigo and ".innerHTML" not in codigo
+
+
+def test_el_asistente_da_los_mismos_precios_que_la_pagina(client):
+    codigo = client.get("/asistente.js").text
+    for t in TRATAMIENTOS:
+        assert f"({t['minutos']} min, {t['precio'].lower()})" in codigo, t["nombre"]
 
 
 def test_la_pagina_publica_no_carga_nada_externo(client):
