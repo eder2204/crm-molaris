@@ -47,7 +47,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install pip-audit==2.10.1
-      - run: pip-audit -r requirements.txt
+      - run: pip-audit -r requirements-docker.txt
 
   secretos:
     runs-on: ubuntu-latest

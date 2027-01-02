@@ -58,7 +58,7 @@ Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 
 - `lint`: revisa el código y su formato con ruff.
 - `pruebas`: ejecuta pytest y falla si la cobertura de `molaris` baja del 70 %.
-- `dependencias`: busca vulnerabilidades conocidas en `requirements.txt` con pip-audit.
+- `dependencias`: busca vulnerabilidades conocidas en `requirements-docker.txt`, que incluye `requirements.txt`, con pip-audit.
 - `secretos`: busca claves y contraseñas en todo el historial de Git con gitleaks.
 
 ## Despliegue en Vercel
