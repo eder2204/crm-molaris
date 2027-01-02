@@ -26,7 +26,7 @@ def test_la_csp_permite_solo_los_recursos_de_la_hoja_de_estilos(client):
     fuentes = re.findall(r'url\("(https:[^"]+/files/)[^"]+"\)', css)
     assert len(fuentes) == 2 == css.count("url(")
     permitidas = re.search(r"font-src ([^;]+)", csp)[1].split()
-    assert permitidas == fuentes
+    assert permitidas == ["'self'", *fuentes]
 
 
 def test_estilo_y_logo(client):

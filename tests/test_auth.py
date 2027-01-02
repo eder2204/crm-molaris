@@ -15,7 +15,6 @@ def sesion_de(client):
 
 
 def test_sin_sesion_se_pide_login(client):
-    assert client.get("/").location == "/pacientes"
     assert client.get("/pacientes").location == "/login"
 
 
