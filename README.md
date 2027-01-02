@@ -73,6 +73,7 @@ Supabase está simulado: las pruebas no usan la red ni leen `.env`.
 - Sin JavaScript, dos envíos simultáneos podrían duplicar una nota, aunque nunca dan error.
 - Si dos personas guardan la misma nota en el mismo paciente en menos de 5 minutos, puede quedar solo una.
 - La baja avisa de las citas pendientes, pero no las cancela.
+- Pico.css y las fuentes se cargan desde jsDelivr, que recibe la IP de cada visitante.
 - Las dependencias indirectas no tienen la versión fijada.
 
 La búsqueda distingue tildes: «Garcia» no encuentra «García».
